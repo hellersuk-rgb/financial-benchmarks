@@ -1,0 +1,75 @@
+.formContainer {
+    background-color: var(--color-white);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+label {
+    font-weight: 600;
+    color: var(--color-navy);
+}
+
+select,
+input {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    font-size: 1rem;
+    font-family: inherit;
+}
+
+select:focus,
+input:focus {
+    outline: none;
+    border-color: var(--color-navy);
+    box-shadow: 0 0 0 2px rgba(0, 31, 63, 0.2);
+}
+
+.marginTop {
+    margin-top: 0.5rem;
+}
+
+.helperText {
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.submitButton {
+    background-color: var(--color-navy);
+    color: var(--color-white);
+    padding: 1rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: 1rem;
+}
+
+.submitButton:hover {
+    background-color: #003366;
+}
+
+.privacyNote {
+    text-align: center;
+    font-size: 0.875rem;
+    color: #666;
+    margin-top: 1.5rem;
+    font-style: italic;
+}
