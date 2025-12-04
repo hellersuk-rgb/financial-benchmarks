@@ -84,19 +84,7 @@ export default function InputForm({ onSubmit }) {
                                 {t}
                             </option>
                         ))}
-                        <option value="Other">Other (Type below)</option>
                     </select>
-                    {formData.jobTitle === 'Other' && (
-                        <input
-                            type="text"
-                            name="customJobTitle"
-                            placeholder="Enter Job Title"
-                            value={formData.customJobTitle}
-                            onChange={handleChange}
-                            className={styles.marginTop}
-                            required
-                        />
-                    )}
                 </div>
 
                 <div className={styles.formGroup}>
