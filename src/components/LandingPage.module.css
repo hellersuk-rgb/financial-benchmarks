@@ -298,8 +298,31 @@
 }
 
 @media (max-width: 768px) {
+    .hero {
+        padding: 2rem 1rem;
+        /* Add some vertical breathing room on mobile */
+    }
+
+    .heroLogo {
+        height: 120px !important;
+        /* Smaller logo for mobile */
+        margin-bottom: 1rem;
+    }
+
     .hero h1 {
         font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .hero p {
+        font-size: 1.25rem;
+        /* Slightly smaller body text */
+    }
+
+    .ctaGroup {
+        flex-direction: column;
+        /* Stack buttons on mobile */
+        gap: 1rem;
     }
 
     .rolesContent {
