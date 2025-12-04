@@ -36,38 +36,7 @@
     line-height: 1.6;
 }
 
-.cardGrid {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
-.card {
-    background: white;
-    padding: 2rem;
-    border-radius: 1rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    display: flex;
-    gap: 1.5rem;
-    align-items: flex-start;
-}
-
-.iconBox {
-    background: #f1f5f9;
-    min-width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.75rem;
-    color: #0f172a;
-}
-
-.card h3 {
-    font-size: 1.25rem;
-    color: #0f172a;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
+font-weight: 600;
 }
 
 .card p {
