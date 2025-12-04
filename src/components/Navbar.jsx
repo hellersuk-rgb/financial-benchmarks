@@ -7,7 +7,9 @@ export default function Navbar() {
         <nav className={styles.navbar}>
             <div className={styles.container}>
                 <Link to="/" className={styles.logoLink}>
-                    <img src={logo} alt="Exchange Street" className={styles.logoIcon} />
+                    <div className={styles.logoWrapper}>
+                        <img src={logo} alt="Exchange Street" className={styles.logoIcon} />
+                    </div>
                     <span className={styles.logoText}>Adjuster Benchmarks</span>
                 </Link>
                 <div className={styles.links}>
