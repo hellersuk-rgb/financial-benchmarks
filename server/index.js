@@ -16,8 +16,8 @@ function calculateTotalPackage(base, bonusInput) {
     return base + bonusInput;
 }
 
-// Seeded logic (moved from frontend)
-function generateBenchmarks(profile, userTotal) {
+// Hybrid Logic: Seeded + Live Data
+async function generateBenchmarks(db, profile, userTotal) {
     let ranges = {};
     let regionalAdj = { scotland: 0, london: 0, southeast: 0 };
 
@@ -59,10 +59,49 @@ function generateBenchmarks(profile, userTotal) {
 
     const range = ranges[profile.discipline] || ranges['Other'];
 
-    // Calculate median (skewed 40% into range)
-    let baseMedian = range.min + (range.max - range.min) * 0.4;
+    // 1. Calculate Seeded Median (National)
+    // Skewed 40% into range
+    let seededMedian = range.min + (range.max - range.min) * 0.4;
 
-    // Apply Regional Adjustments
+    // 2. Get Live Data for this Discipline
+    let liveMedian = seededMedian; // Default to seeded
+    let submissionCount = 0;
+
+    try {
+        const result = await db.execute({
+            sql: `SELECT AVG(totalPackage) as avgPkg, COUNT(*) as count FROM submissions WHERE discipline = ?`,
+            args: [profile.discipline]
+        });
+
+        if (result.rows && result.rows.length > 0 && result.rows[0].count > 0) {
+            const row = result.rows[0];
+            submissionCount = row.count;
+            // Use the live average as the "Live Median" proxy
+            liveMedian = row.avgPkg;
+        }
+    } catch (err) {
+        console.error("Error fetching live data:", err);
+    }
+
+    // 3. Hybrid Weighting Logic
+    // Start shifting towards live data after 5 submissions
+    // Full weight at 50 submissions
+    const THRESHOLD_START = 5;
+    const THRESHOLD_FULL = 50;
+
+    let liveWeight = 0;
+    if (submissionCount > THRESHOLD_START) {
+        liveWeight = Math.min((submissionCount - THRESHOLD_START) / (THRESHOLD_FULL - THRESHOLD_START), 1.0);
+    }
+
+    // Calculate the "Shift Factor"
+    // How much higher/lower is the live data compared to the seeded national median?
+    // We apply this ratio to the *specific* user's benchmark (Region/Exp)
+    // This preserves the regional/experience curves but shifts the whole level up/down
+    const liveRatio = liveMedian / seededMedian;
+    const hybridRatio = 1.0 + ((liveRatio - 1.0) * liveWeight);
+
+    // Apply Regional Adjustments to get the User's Seeded Base
     let adjustment = 0;
     if (profile.region === 'Scotland') {
         adjustment = regionalAdj.scotland;
@@ -82,18 +121,20 @@ function generateBenchmarks(profile, userTotal) {
     };
     const expMult = expMultipliers[profile.experience] || 1.0;
 
-    // Calculate final typical base
-    // Calculate final typical base
-    // Experience multiplier removed from main benchmark as per request
-    const typicalBase = Math.round(baseMedian + adjustment);
+    // Calculate Final Typical Base
+    // (Seeded Base + Regional) * Hybrid Ratio
+    // We apply the ratio to the *result* of the seeded logic
+    const seededTypicalBase = baseMedian + adjustment;
+    const typicalBase = Math.round(seededTypicalBase * hybridRatio);
 
     // Ranges are ±15%
     const rangeLow = Math.round(typicalBase * 0.85);
     const rangeHigh = Math.round(typicalBase * 1.15);
 
-    // Trends for charts
+    // Trends for charts (also adjusted by hybrid ratio)
     const experienceTrend = Object.keys(expMultipliers).map(exp => {
-        return Math.round((baseMedian + adjustment) * expMultipliers[exp]);
+        const val = (baseMedian + adjustment) * expMultipliers[exp];
+        return Math.round(val * hybridRatio);
     });
 
     const regionMultipliers = {
@@ -110,12 +151,11 @@ function generateBenchmarks(profile, userTotal) {
     };
 
     const regionComparison = Object.keys(regionMultipliers).map(reg => {
-        // For chart comparison, we just add the regional adjustment to the base median
-        // This is a simplification but works for the visual
-        return Math.round((baseMedian + regionMultipliers[reg]) * expMult);
+        const val = (baseMedian + regionMultipliers[reg]) * expMult;
+        return Math.round(val * hybridRatio);
     });
 
-    // Mock distribution
+    // Mock distribution (could be enhanced with real DB stats later)
     const distributionData = [
         { range: '<30k', count: typicalBase < 35000 ? 25 : 5 },
         { range: '30k-45k', count: typicalBase >= 30000 && typicalBase < 50000 ? 35 : 15 },
@@ -133,6 +173,8 @@ function generateBenchmarks(profile, userTotal) {
         regionComparison,
         distributionData,
         userTotal,
+        submissionCount, // Return this so we can maybe show it in UI later
+        isHybrid: liveWeight > 0
     };
 }
 
@@ -163,7 +205,8 @@ app.post('/api/submit', async (req, res) => {
             ]
         });
 
-        const benchmarks = generateBenchmarks(data, totalPackage);
+        // Pass db to generateBenchmarks
+        const benchmarks = await generateBenchmarks(db, data, totalPackage);
         res.json(benchmarks);
     } catch (error) {
         console.error('Error submitting data:', error);
