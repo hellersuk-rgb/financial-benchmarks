@@ -18,84 +18,120 @@ function calculateTotalPackage(base, bonusInput) {
 
 // Seeded logic (moved from frontend)
 function generateBenchmarks(profile, userTotal) {
-    // Base ranges by discipline (National Average)
-    const disciplineRanges = {
-        'Domestic Property': { min: 28000, max: 40000 },
-        'Commercial Property': { min: 32000, max: 55000 },
-        'Major Loss (Property)': { min: 55000, max: 90000 },
-        'HNW / Private Clients': { min: 40000, max: 70000 },
-        'Liability / Casualty': { min: 35000, max: 60000 },
-        'Energy': { min: 55000, max: 120000 },
-        'Engineering / Construction': { min: 50000, max: 90000 },
-        'Financial Lines': { min: 50000, max: 90000 },
-        'Subsidence': { min: 45000, max: 60000 },
-        if(profile.region === 'Scotland') {
-            regionalAdjustment = -5000;
-} else if (profile.region === 'London') {
-    regionalAdjustment = 5500;
-} else if (profile.region === 'South East') {
-    // Keeping slight premium for SE as per previous logic, but less than London
-    regionalAdjustment = 2500;
-}
+    let ranges = {};
+    let regionalAdj = { scotland: 0, london: 0, southeast: 0 };
 
-// Experience Multipliers (applied to the adjusted median)
-const expMultipliers = {
-    '0–2 yrs': 0.85, // Entry level
-    '3–5 yrs': 1.0,  // Mid level (Benchmark)
-    '6–9 yrs': 1.15,
-    '10–14 yrs': 1.3,
-    '15+ yrs': 1.5,
-};
-const expMult = expMultipliers[profile.experience] || 1.0;
+    if (profile.jobTitle === 'Claims Handler') {
+        // Claims Handler Logic
+        ranges = {
+            'Domestic Property': { min: 25000, max: 35000 },
+            'Commercial Property': { min: 30000, max: 38000 },
+            'Major Loss (Property)': { min: 32000, max: 38000 },
+            'HNW / Private Clients': { min: 28000, max: 36000 },
+            'Liability / Casualty': { min: 30000, max: 42000 },
+            'Energy': { min: 40000, max: 50000 },
+            'Engineering / Construction': { min: 30000, max: 40000 },
+            'Financial Lines': { min: 40000, max: 75000 },
+            'Subsidence': { min: 26000, max: 35000 },
+            'Forensic Accounting / Business Interruption': { min: 50000, max: 90000 },
+            'Building Surveying': { min: 28000, max: 40000 },
+            'Other': { min: 25000, max: 40000 }
+        };
+        regionalAdj = { scotland: -1000, london: 3000, southeast: 1500 };
+    } else {
+        // Loss Adjuster Logic (Default)
+        ranges = {
+            'Domestic Property': { min: 28000, max: 40000 },
+            'Commercial Property': { min: 32000, max: 55000 },
+            'Major Loss (Property)': { min: 55000, max: 90000 },
+            'HNW / Private Clients': { min: 40000, max: 70000 },
+            'Liability / Casualty': { min: 35000, max: 60000 },
+            'Energy': { min: 55000, max: 120000 },
+            'Engineering / Construction': { min: 50000, max: 90000 },
+            'Financial Lines': { min: 50000, max: 90000 },
+            'Subsidence': { min: 45000, max: 60000 },
+            'Forensic Accounting / Business Interruption': { min: 50000, max: 90000 },
+            'Building Surveying': { min: 50000, max: 80000 },
+            'Other': { min: 30000, max: 60000 }
+        };
+        regionalAdj = { scotland: -5000, london: 5500, southeast: 2500 };
+    }
 
-// Calculate final typical base
-const typicalBase = Math.round((baseMedian + regionalAdjustment) * expMult);
+    const range = ranges[profile.discipline] || ranges['Other'];
 
-// Ranges are ±15% of the calculated typical base
-const rangeLow = Math.round(typicalBase * 0.85);
-const rangeHigh = Math.round(typicalBase * 1.15);
+    // Calculate median (skewed 40% into range)
+    let baseMedian = range.min + (range.max - range.min) * 0.4;
 
-// Trends for charts
-const experienceTrend = Object.keys(expMultipliers).map(exp => {
-    return Math.round((baseMedian + regionalAdjustment) * expMultipliers[exp]);
-});
+    // Apply Regional Adjustments
+    let adjustment = 0;
+    if (profile.region === 'Scotland') {
+        adjustment = regionalAdj.scotland;
+    } else if (profile.region === 'London') {
+        adjustment = regionalAdj.london;
+    } else if (profile.region === 'South East') {
+        adjustment = regionalAdj.southeast;
+    }
 
-const regionMultipliers = {
-    'London': 5500,
-    'South East': 2500,
-    'South West': 0,
-    'Midlands': 0,
-    'North West': 0,
-    'North East': 0,
-    'Scotland': -5000,
-    'Wales': 0,
-    'Northern Ireland': 0,
-    'Remote UK': 1000,
-};
+    // Experience Multipliers
+    const expMultipliers = {
+        '0–2 yrs': 0.85,
+        '3–5 yrs': 1.0,
+        '6–9 yrs': 1.15,
+        '10–14 yrs': 1.3,
+        '15+ yrs': 1.5,
+    };
+    const expMult = expMultipliers[profile.experience] || 1.0;
 
-const regionComparison = Object.keys(regionMultipliers).map(reg => {
-    return Math.round((baseMedian + regionMultipliers[reg]) * expMult);
-});
+    // Calculate final typical base
+    const typicalBase = Math.round((baseMedian + adjustment) * expMult);
 
-// Mock distribution based on the new typical base
-const distributionData = [
-    { range: '<30k', count: typicalBase < 35000 ? 25 : 5 },
-    { range: '30k-45k', count: typicalBase >= 30000 && typicalBase < 50000 ? 35 : 15 },
-    { range: '45k-60k', count: typicalBase >= 45000 && typicalBase < 65000 ? 30 : 20 },
-    { range: '60k-80k', count: typicalBase >= 60000 && typicalBase < 85000 ? 25 : 15 },
-    { range: '80k-100k', count: typicalBase >= 80000 ? 20 : 10 },
-    { range: '100k+', count: typicalBase > 95000 ? 15 : 5 },
-];
+    // Ranges are ±15%
+    const rangeLow = Math.round(typicalBase * 0.85);
+    const rangeHigh = Math.round(typicalBase * 1.15);
 
-return {
-    median: typicalBase,
-    rangeLow,
-    rangeHigh,
-    experienceTrend,
-    regionComparison,
-    distributionData,
-    userTotal,
-};
+    // Trends for charts
+    const experienceTrend = Object.keys(expMultipliers).map(exp => {
+        return Math.round((baseMedian + adjustment) * expMultipliers[exp]);
+    });
+
+    const regionMultipliers = {
+        'London': regionalAdj.london,
+        'South East': regionalAdj.southeast,
+        'South West': 0,
+        'Midlands': 0,
+        'North West': 0,
+        'North East': 0,
+        'Scotland': regionalAdj.scotland,
+        'Wales': 0,
+        'Northern Ireland': 0,
+        'Remote UK': 1000,
+    };
+
+    const regionComparison = Object.keys(regionMultipliers).map(reg => {
+        // For chart comparison, we just add the regional adjustment to the base median
+        // This is a simplification but works for the visual
+        return Math.round((baseMedian + regionMultipliers[reg]) * expMult);
+    });
+
+    // Mock distribution
+    const distributionData = [
+        { range: '<30k', count: typicalBase < 35000 ? 25 : 5 },
+        { range: '30k-45k', count: typicalBase >= 30000 && typicalBase < 50000 ? 35 : 15 },
+        { range: '45k-60k', count: typicalBase >= 45000 && typicalBase < 65000 ? 30 : 20 },
+        { range: '60k-80k', count: typicalBase >= 60000 && typicalBase < 85000 ? 25 : 15 },
+        { range: '80k-100k', count: typicalBase >= 80000 ? 20 : 10 },
+        { range: '100k+', count: typicalBase > 95000 ? 15 : 5 },
+    ];
+
+    return {
+        median: typicalBase,
+        rangeLow,
+        rangeHigh,
+        experienceTrend,
+        regionComparison,
+        distributionData,
+        userTotal,
+    };
 }
 
 app.post('/api/submit', async (req, res) => {

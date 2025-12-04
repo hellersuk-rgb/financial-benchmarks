@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import styles from './InputForm.module.css';
 
-const JOB_TITLES = ['Loss Adjuster', 'Claims Handler', 'Desk Adjuster'];
+const JOB_TITLES = ['Loss Adjuster', 'Claims Handler'];
 const DISCIPLINES = [
     'Domestic Property',
     'Commercial Property',
