@@ -157,61 +157,6 @@
     font-weight: 700;
 }
 
-.stepsGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-}
-
-.stepCard {
-    position: relative;
-    padding: 2rem;
-    background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 1rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-}
-
-.stepNumber {
-    position: absolute;
-    top: -1rem;
-    right: 2rem;
-    background: #0f172a;
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-}
-
-.iconBox {
-    background: #f1f5f9;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.75rem;
-    color: #0f172a;
-    margin-bottom: 1.5rem;
-}
-
-.stepCard h3 {
-    font-size: 1.25rem;
-    color: #0f172a;
-    margin-bottom: 1rem;
-    font-weight: 600;
-}
-
-.stepCard p {
-    color: #64748b;
-    line-height: 1.6;
-}
-
-/* Roles Section */
-.roles {
-    padding: 6rem 1rem;
-    background-color: #f8fafc;
 }
 
 .rolesContent {

@@ -35,19 +35,25 @@ export default function LandingPage() {
                     <div className={styles.stepsGrid}>
                         <div className={styles.stepCard}>
                             <div className={styles.stepNumber}>01</div>
-                            <div className={styles.iconBox}><FileText size={24} /></div>
+                            <div className={`${styles.iconBox} ${styles.blueIcon}`}>
+                                <FileText className={styles.iconSvg} />
+                            </div>
                             <h3>Share a few details</h3>
                             <p>Tell us your role, region, experience and annual package in £. No names, emails or company names are collected.</p>
                         </div>
                         <div className={styles.stepCard}>
                             <div className={styles.stepNumber}>02</div>
-                            <div className={styles.iconBox}><Users size={24} /></div>
+                            <div className={`${styles.iconBox} ${styles.emeraldIcon}`}>
+                                <Users className={styles.iconSvg} />
+                            </div>
                             <h3>We compare you to similar roles</h3>
                             <p>Your data is grouped with others in similar roles and regions. We prioritise medians over extremes so outliers don't skew the view.</p>
                         </div>
                         <div className={styles.stepCard}>
                             <div className={styles.stepNumber}>03</div>
-                            <div className={styles.iconBox}><BarChart3 size={24} /></div>
+                            <div className={`${styles.iconBox} ${styles.purpleIcon}`}>
+                                <BarChart3 className={styles.iconSvg} />
+                            </div>
                             <h3>You see where you sit</h3>
                             <p>View typical ranges, and how ACILA/FCILA or seniority affects pay in your niche.</p>
                         </div>
