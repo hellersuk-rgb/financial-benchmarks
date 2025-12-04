@@ -153,124 +153,31 @@
 
 .sectionHeader h2 {
     font-size: 2.5rem;
-    color: #0f172a;
-    font-weight: 700;
 }
 
+.heroLogo {
+    height: 120px !important;
+    /* Smaller logo for mobile */
+    margin-bottom: 1rem;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.hero p {
+    font-size: 1.25rem;
+    /* Slightly smaller body text */
+}
+
+.ctaGroup {
+    flex-direction: column;
+    /* Stack buttons on mobile */
+    gap: 1rem;
 }
 
 .rolesContent {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    align-items: center;
+    grid-template-columns: 1fr;
 }
-
-.rolesText h2 {
-    font-size: 2.5rem;
-    color: #0f172a;
-    font-weight: 700;
-    margin-bottom: 1.5rem;
-}
-
-.rolesText small {
-    color: #64748b;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    display: block;
-    margin-bottom: 0.5rem;
-}
-
-.rolesText p {
-    color: #475569;
-    font-size: 1.125rem;
-    line-height: 1.7;
-    margin-bottom: 2rem;
-}
-
-.featureList {
-    list-style: none;
-    padding: 0;
-}
-
-.featureList li {
-    position: relative;
-    padding-left: 2rem;
-    margin-bottom: 1rem;
-    color: #475569;
-}
-
-.featureList li::before {
-    content: "•";
-    color: #10b981;
-    font-size: 1.5rem;
-    position: absolute;
-    left: 0;
-    top: -0.25rem;
-}
-
-.rolesGrid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-}
-
-.roleCard {
-    background: white;
-    padding: 2rem;
-    border-radius: 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 1rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    transition: transform 0.2s;
-}
-
-.roleCard:hover {
-    transform: translateY(-5px);
-}
-
-.roleCard svg {
-    color: #0f172a;
-}
-
-.roleCard span {
-    font-weight: 600;
-    color: #0f172a;
-}
-
-@media (max-width: 768px) {
-    .hero {
-        padding: 2rem 1rem;
-        /* Add some vertical breathing room on mobile */
-    }
-
-    .heroLogo {
-        height: 120px !important;
-        /* Smaller logo for mobile */
-        margin-bottom: 1rem;
-    }
-
-    .hero h1 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-    }
-
-    .hero p {
-        font-size: 1.25rem;
-        /* Slightly smaller body text */
-    }
-
-    .ctaGroup {
-        flex-direction: column;
-        /* Stack buttons on mobile */
-        gap: 1rem;
-    }
-
-    .rolesContent {
-        grid-template-columns: 1fr;
-    }
 }
