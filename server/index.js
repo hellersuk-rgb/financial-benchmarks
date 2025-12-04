@@ -83,7 +83,9 @@ function generateBenchmarks(profile, userTotal) {
     const expMult = expMultipliers[profile.experience] || 1.0;
 
     // Calculate final typical base
-    const typicalBase = Math.round((baseMedian + adjustment) * expMult);
+    // Calculate final typical base
+    // Experience multiplier removed from main benchmark as per request
+    const typicalBase = Math.round(baseMedian + adjustment);
 
     // Ranges are ±15%
     const rangeLow = Math.round(typicalBase * 0.85);

@@ -14,7 +14,6 @@ const DISCIPLINES = [
     'Subsidence',
     'Forensic Accounting / Business Interruption',
     'Building Surveying',
-    'Other',
 ];
 const REGIONS = [
     'London',
