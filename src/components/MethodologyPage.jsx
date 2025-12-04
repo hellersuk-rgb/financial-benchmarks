@@ -12,22 +12,31 @@ export default function MethodologyPage() {
                 </div>
 
                 <div className={styles.cardGrid}>
+                    {/* Card 1 */}
                     <div className={styles.card}>
-                        <div className={styles.iconBox}><Database size={24} /></div>
-                        <h3>Seeded by real market ranges</h3>
-                        <p>Initial figures are based on aggregated, anonymised salary bands gathered by a specialist recruiter in the UK loss adjusting and claims market. They're ranges, not exact numbers, and will be refined over time.</p>
+                        <div className={`${styles.iconBox} ${styles.blueIcon}`}>
+                            <svg className={styles.iconSvg} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                        </div>
+                        <h3>Real Market Data</h3>
+                        <p>Seeded with aggregated figures from specialist recruiters. No guesswork, just real market ranges.</p>
                     </div>
 
+                    {/* Card 2 */}
                     <div className={styles.card}>
-                        <div className={styles.iconBox}><Users size={24} /></div>
-                        <h3>Refined by your anonymous submissions</h3>
-                        <p>As more people contribute, the tool updates its medians and ranges. We focus on typical ranges and medians rather than outliers.</p>
+                        <div className={`${styles.iconBox} ${styles.emeraldIcon}`}>
+                            <svg className={styles.iconSvg} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <h3>Community Refined</h3>
+                        <p>The more you contribute, the smarter it gets. We focus on medians and typical ranges, ignoring the outliers.</p>
                     </div>
 
+                    {/* Card 3 */}
                     <div className={styles.card}>
-                        <div className={styles.iconBox}><Shield size={24} /></div>
-                        <h3>No scraping, no personal data</h3>
-                        <p>We do not scrape personal salary profiles from other sites. We don't ask for your name, email, or employer. Only aggregated statistics are shown.</p>
+                        <div className={`${styles.iconBox} ${styles.purpleIcon}`}>
+                            <svg className={styles.iconSvg} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <h3>Privacy First</h3>
+                        <p>No scraping. No personal data. We don't ask for names or employers. Just pure, aggregated statistics.</p>
                     </div>
                 </div>
             </div>

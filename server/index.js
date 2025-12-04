@@ -67,10 +67,13 @@ async function generateBenchmarks(db, profile, userTotal) {
     let liveMedian = seededMedian; // Default to seeded
     let submissionCount = 0;
 
+    // Outlier Protection: Ignore submissions > 1.5x the top of the seeded range
+    const outlierCutoff = range.max * 1.5;
+
     try {
         const result = await db.execute({
-            sql: `SELECT AVG(totalPackage) as avgPkg, COUNT(*) as count FROM submissions WHERE discipline = ?`,
-            args: [profile.discipline]
+            sql: `SELECT AVG(totalPackage) as avgPkg, COUNT(*) as count FROM submissions WHERE discipline = ? AND totalPackage <= ?`,
+            args: [profile.discipline, outlierCutoff]
         });
 
         if (result.rows && result.rows.length > 0 && result.rows[0].count > 0) {
