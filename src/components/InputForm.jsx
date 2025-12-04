@@ -13,6 +13,7 @@ const DISCIPLINES = [
     'Financial Lines',
     'Subsidence',
     'Forensic Accounting / Business Interruption',
+    'Building Surveying',
     'Other',
 ];
 const REGIONS = [
