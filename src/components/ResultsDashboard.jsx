@@ -1,14 +1,9 @@
-import SummaryTile from './SummaryTile';
-import ChartsSection from './ChartsSection';
-import Insights from './Insights';
+import QualificationPath from './QualificationPath';
 import styles from './ResultsDashboard.module.css';
 
 export default function ResultsDashboard({ data, formData }) {
     const benchmarks = data;
     const totalPackage = benchmarks.userTotal;
-
-    // Modifiers logic (Mocked for now based on requirements)
-    const acilaUplift = formData.qualification.includes('ACILA') ? 'Included' : '+15-20%';
 
     return (
         <div className={styles.dashboard}>
@@ -39,13 +34,9 @@ export default function ResultsDashboard({ data, formData }) {
             </div>
 
             <div className={styles.section}>
-                <h2 className={styles.sectionTitle}>Modifiers & Context</h2>
+                <h2 className={styles.sectionTitle}>Career Progression</h2>
                 <div className={styles.modifiersGrid}>
-                    <SummaryTile
-                        title="ACILA/FCILA uplift"
-                        value={acilaUplift}
-                        subtext="Typical salary difference where ACILA or FCILA is held"
-                    />
+                    <QualificationPath data={benchmarks.qualificationTrend} />
                 </div>
             </div>
 

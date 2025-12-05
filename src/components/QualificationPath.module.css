@@ -1,0 +1,87 @@
+.container {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    height: 100%;
+}
+
+.title {
+    font-size: 1.1rem;
+    color: #0f172a;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background-color: #f8fafc;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.item.current {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.labelGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.marker {
+    width: 12px;
+    height: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background-color: #2563eb;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #bfdbfe;
+}
+
+.label {
+    font-weight: 500;
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.current .label {
+    color: #1e40af;
+    font-weight: 700;
+}
+
+.value {
+    font-weight: 700;
+    color: #0f172a;
+    font-family: 'Inter', monospace;
+    /* Tabular figures if available */
+}
+
+.current .value {
+    color: #2563eb;
+}

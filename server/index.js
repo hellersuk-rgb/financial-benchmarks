@@ -124,20 +124,64 @@ async function generateBenchmarks(db, profile, userTotal) {
     };
     const expMult = expMultipliers[profile.experience] || 1.0;
 
+    // Qualification Multipliers (Cumulative uplifts based on 2025 Market Data)
+    const qualMultipliers = {
+        'Not yet': 1.0,
+        'Cert CILA': 1.20,
+        'Dip CILA': 1.50,
+        'Adv Dip CILA': 1.75,
+        'ACILA': 2.25,
+        'FCILA': 3.00
+    };
+    const qualMult = qualMultipliers[profile.qualification] || 1.0;
+
     // Calculate Final Typical Base
-    // (Seeded Base + Regional) * Hybrid Ratio
-    // We apply the ratio to the *result* of the seeded logic
-    const seededTypicalBase = seededMedian + adjustment;
+    const seededTypicalBase = (seededMedian + adjustment) * expMult * qualMult;
     const typicalBase = Math.round(seededTypicalBase * hybridRatio);
 
     // Ranges are ±15%
     const rangeLow = Math.round(typicalBase * 0.85);
     const rangeHigh = Math.round(typicalBase * 1.15);
 
-    // Trends for charts (also adjusted by hybrid ratio)
+    // Trends for charts (Experience)
     const experienceTrend = Object.keys(expMultipliers).map(exp => {
-        const val = (seededMedian + adjustment) * expMultipliers[exp];
+        const val = (seededMedian + adjustment) * expMultipliers[exp] * qualMult;
         return Math.round(val * hybridRatio);
+    });
+
+    // Fetch qualification counts for locking logic
+    let qualCounts = {};
+    try {
+        const qualResult = await db.execute({
+            sql: `SELECT qualification, COUNT(*) as count FROM submissions GROUP BY qualification`,
+            args: []
+        });
+        if (qualResult.rows) {
+            qualResult.rows.forEach(row => {
+                qualCounts[row.qualification] = row.count;
+            });
+        }
+    } catch (err) {
+        console.error("Error fetching qualification counts:", err);
+    }
+
+    // Trends for Qualifications (The "Career Path")
+    // Locked if count < 5
+    const UNLOCK_THRESHOLD = 5;
+
+    const qualificationTrend = Object.keys(qualMultipliers).map(q => {
+        const val = (seededMedian + adjustment) * expMult * qualMultipliers[q];
+        const count = qualCounts[q] || 0;
+        const isLocked = count < UNLOCK_THRESHOLD;
+
+        return {
+            label: q,
+            value: Math.round(val * hybridRatio),
+            isCurrent: q === profile.qualification,
+            locked: isLocked,
+            count: count,
+            threshold: UNLOCK_THRESHOLD
+        };
     });
 
     const regionMultipliers = {
@@ -154,7 +198,7 @@ async function generateBenchmarks(db, profile, userTotal) {
     };
 
     const regionComparison = Object.keys(regionMultipliers).map(reg => {
-        const val = (seededMedian + regionMultipliers[reg]) * expMult;
+        const val = (seededMedian + regionMultipliers[reg]) * expMult * qualMult;
         return Math.round(val * hybridRatio);
     });
 
@@ -173,6 +217,7 @@ async function generateBenchmarks(db, profile, userTotal) {
         rangeLow,
         rangeHigh,
         experienceTrend,
+        qualificationTrend,
         regionComparison,
         distributionData,
         userTotal,
