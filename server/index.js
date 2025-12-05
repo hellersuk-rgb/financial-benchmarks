@@ -281,12 +281,40 @@ app.post('/api/submit', async (req, res) => {
         const benchmarks = await generateBenchmarks(db, data, totalPackage);
         res.json(benchmarks);
     } catch (error) {
-        app.get(/.*/, (req, res) => {
-            res.sendFile(path.join(__dirname, '../dist/index.html'));
-        });
+        console.error('Error submitting data:', error);
+        res.status(500).json({ error: 'Failed to submit data' });
+    }
+});
 
-        initializeDb().then(() => {
-            app.listen(PORT, () => {
-                console.log(`Server running on http://localhost:${PORT}`);
-            });
-        });
+app.get('/api/benchmarks', async (req, res) => {
+    // Placeholder for future aggregate data endpoint
+    res.json({ message: 'Benchmarks API' });
+});
+
+// Temporary Debug Route to Purge Data
+app.get('/api/debug/purge', async (req, res) => {
+    try {
+        const db = await getDb();
+        await db.execute('DELETE FROM submissions');
+        console.log('[DEBUG] Data purged via API');
+        res.json({ message: 'All data purged successfully' });
+    } catch (error) {
+        console.error('Error purging data:', error);
+        res.status(500).json({ error: 'Failed to purge data' });
+    }
+});
+
+// Serve static files from the React app
+app.use(express.static(path.join(__dirname, '../dist')));
+
+// The "catchall" handler: for any request that doesn't
+// match one above, send back React's index.html file.
+app.get(/.*/, (req, res) => {
+    res.sendFile(path.join(__dirname, '../dist/index.html'));
+});
+
+initializeDb().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+    });
+});
