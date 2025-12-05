@@ -8,16 +8,14 @@ import './index.css';
 function App() {
   return (
     <Router>
-      <div className="app-container">
-        <Navbar />
-        <main>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/benchmark" element={<BenchmarkPage />} />
-            <Route path="/methodology" element={<MethodologyPage />} />
-          </Routes>
-        </main>
-      </div>
+      <Navbar />
+      <main>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/benchmark" element={<BenchmarkPage />} />
+          <Route path="/methodology" element={<MethodologyPage />} />
+        </Routes>
+      </main>
     </Router>
   );
 }
