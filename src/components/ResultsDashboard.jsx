@@ -1,4 +1,7 @@
 import QualificationPath from './QualificationPath';
+import SummaryTile from './SummaryTile';
+import ChartsSection from './ChartsSection';
+import Insights from './Insights';
 import styles from './ResultsDashboard.module.css';
 
 export default function ResultsDashboard({ data, formData }) {
