@@ -1,13 +1,36 @@
 .chartsContainer {
-    .chartNote {
-        text-align: center;
-        font-size: 0.875rem;
-        color: #666;
-        margin-top: 1rem;
-    }
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
 
-    @media (max-width: 768px) {
-        .chartsContainer {
-            grid-template-columns: 1fr;
-        }
+.chartCard {
+    background-color: var(--color-white);
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--color-border);
+    /* Constrain height */
+    max-height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.fullWidth {
+    grid-column: 1 / -1;
+}
+
+.chartNote {
+    text-align: center;
+    font-size: 0.875rem;
+    color: #666;
+    margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+    .chartsContainer {
+        grid-template-columns: 1fr;
     }
+}
