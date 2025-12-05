@@ -2,6 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import bodyParser from 'body-parser';
 import { initializeDb, getDb } from './db.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = 3001;
@@ -274,12 +279,6 @@ async function generateBenchmarks(db, profile, userTotal) {
     });
 
     // Serve static files from the React app
-    import path from 'path';
-    import { fileURLToPath } from 'url';
-
-    const __filename = fileURLToPath(import.meta.url);
-    const __dirname = path.dirname(__filename);
-
     app.use(express.static(path.join(__dirname, '../dist')));
 
     // The "catchall" handler: for any request that doesn't
