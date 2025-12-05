@@ -18,6 +18,21 @@ body {
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  /* Remove gray tap highlight on iOS */
+}
+
+/* iOS Fix: Prevent auto-zoom on inputs */
+input,
+select,
+textarea {
+  font-size: 16px !important;
+}
+
+/* Improve touch response */
+button,
+a {
+  touch-action: manipulation;
 }
 
 .app-container {

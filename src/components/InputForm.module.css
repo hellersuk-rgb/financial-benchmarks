@@ -20,23 +20,6 @@
 }
 
 label {
-    font-weight: 600;
-    color: var(--color-navy);
-}
-
-select,
-input {
-    padding: 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    font-size: 1rem;
-    font-family: inherit;
-}
-
-select:focus,
-input:focus {
-    outline: none;
-    border-color: var(--color-navy);
     box-shadow: 0 0 0 2px rgba(0, 31, 63, 0.2);
 }
 

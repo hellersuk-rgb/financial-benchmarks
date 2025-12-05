@@ -127,7 +127,7 @@ async function generateBenchmarks(db, profile, userTotal) {
     // Calculate Final Typical Base
     // (Seeded Base + Regional) * Hybrid Ratio
     // We apply the ratio to the *result* of the seeded logic
-    const seededTypicalBase = baseMedian + adjustment;
+    const seededTypicalBase = seededMedian + adjustment;
     const typicalBase = Math.round(seededTypicalBase * hybridRatio);
 
     // Ranges are ±15%
@@ -136,7 +136,7 @@ async function generateBenchmarks(db, profile, userTotal) {
 
     // Trends for charts (also adjusted by hybrid ratio)
     const experienceTrend = Object.keys(expMultipliers).map(exp => {
-        const val = (baseMedian + adjustment) * expMultipliers[exp];
+        const val = (seededMedian + adjustment) * expMultipliers[exp];
         return Math.round(val * hybridRatio);
     });
 
@@ -154,7 +154,7 @@ async function generateBenchmarks(db, profile, userTotal) {
     };
 
     const regionComparison = Object.keys(regionMultipliers).map(reg => {
-        const val = (baseMedian + regionMultipliers[reg]) * expMult;
+        const val = (seededMedian + regionMultipliers[reg]) * expMult;
         return Math.round(val * hybridRatio);
     });
 
