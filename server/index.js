@@ -93,9 +93,20 @@ async function generateBenchmarks(db, profile, userTotal) {
 
     // 3. Hybrid Weighting Logic
     // Start shifting towards live data after 5 submissions
-    // Full weight at 50 submissions
     const THRESHOLD_START = 5;
-    const THRESHOLD_FULL = 50;
+
+    // Niche roles need fewer submissions to be considered "full market view"
+    const nicheDisciplines = [
+        'Energy',
+        'Major Loss (Property)',
+        'Forensic Accounting / Business Interruption',
+        'HNW / Private Clients',
+        'Engineering / Construction',
+        'Financial Lines'
+    ];
+
+    // If niche, full weight at 10. If standard, full weight at 50.
+    const THRESHOLD_FULL = nicheDisciplines.includes(profile.discipline) ? 10 : 50;
 
     let liveWeight = 0;
     if (submissionCount > THRESHOLD_START) {
@@ -295,10 +306,23 @@ app.get('/api/benchmarks', async (req, res) => {
 app.get('/api/debug/view', async (req, res) => {
     try {
         const db = await getDb();
-        const result = await db.execute('SELECT * FROM submissions ORDER BY id DESC');
+        const result = await db.execute('SELECT * FROM submissions ORDER BY jobTitle, discipline, id DESC');
+
+        // Group by Job Title -> Discipline
+        const grouped = {};
+        result.rows.forEach(row => {
+            if (!grouped[row.jobTitle]) {
+                grouped[row.jobTitle] = {};
+            }
+            if (!grouped[row.jobTitle][row.discipline]) {
+                grouped[row.jobTitle][row.discipline] = [];
+            }
+            grouped[row.jobTitle][row.discipline].push(row);
+        });
+
         res.json({
-            count: result.rows.length,
-            data: result.rows
+            totalCount: result.rows.length,
+            groupedData: grouped
         });
     } catch (error) {
         console.error('Error viewing data:', error);
