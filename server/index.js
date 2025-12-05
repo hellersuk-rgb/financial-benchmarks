@@ -143,12 +143,6 @@ async function generateBenchmarks(db, profile, userTotal) {
     const rangeLow = Math.round(typicalBase * 0.85);
     const rangeHigh = Math.round(typicalBase * 1.15);
 
-    // Trends for charts (Experience)
-    const experienceTrend = Object.keys(expMultipliers).map(exp => {
-        const val = (seededMedian + adjustment) * expMultipliers[exp] * qualMult;
-        return Math.round(val * hybridRatio);
-    });
-
     // Fetch qualification counts for locking logic
     let qualCounts = {};
     try {
@@ -166,9 +160,7 @@ async function generateBenchmarks(db, profile, userTotal) {
     }
 
     // Trends for Qualifications (The "Career Path")
-    // Locked if count < 5
     const UNLOCK_THRESHOLD = 5;
-
     const qualificationTrend = Object.keys(qualMultipliers).map(q => {
         const val = (seededMedian + adjustment) * expMult * qualMultipliers[q];
         const count = qualCounts[q] || 0;
@@ -176,7 +168,7 @@ async function generateBenchmarks(db, profile, userTotal) {
 
         return {
             label: q,
-            value: isLocked ? null : Math.round(val * hybridRatio), // Strictly hide value if locked
+            value: isLocked ? null : Math.round(val * hybridRatio),
             isCurrent: q === profile.qualification,
             locked: isLocked,
             count: count,
@@ -197,31 +189,57 @@ async function generateBenchmarks(db, profile, userTotal) {
         'Remote UK': 1000,
     };
 
-    const regionComparison = Object.keys(regionMultipliers).map(reg => {
-        const val = (seededMedian + regionMultipliers[reg]) * expMult * qualMult;
-        return Math.round(val * hybridRatio);
-    });
+    // 4. Charts: Pure Live Data (No Seeded)
+    // Only show if we have enough data for the specific breakdown
+    const CHART_THRESHOLD = 3;
 
-    // Mock distribution (could be enhanced with real DB stats later)
-    const distributionData = [
-        { range: '<30k', count: typicalBase < 35000 ? 25 : 5 },
-        { range: '30k-45k', count: typicalBase >= 30000 && typicalBase < 50000 ? 35 : 15 },
-        { range: '45k-60k', count: typicalBase >= 45000 && typicalBase < 65000 ? 30 : 20 },
-        { range: '60k-80k', count: typicalBase >= 60000 && typicalBase < 85000 ? 25 : 15 },
-        { range: '80k-100k', count: typicalBase >= 80000 ? 20 : 10 },
-        { range: '100k+', count: typicalBase > 95000 ? 15 : 5 },
-    ];
+    let experienceTrend = null;
+    let regionComparison = null;
+
+    if (submissionCount >= CHART_THRESHOLD) {
+        try {
+            // Experience Trend
+            const expResult = await db.execute({
+                sql: `SELECT experience, AVG(baseSalary) as avgBase FROM submissions WHERE discipline = ? GROUP BY experience`,
+                args: [profile.discipline]
+            });
+
+            // Map DB results to the fixed order of labels
+            const expMap = {};
+            expResult.rows.forEach(r => expMap[r.experience] = r.avgBase);
+
+            experienceTrend = Object.keys(expMultipliers).map(exp => {
+                return expMap[exp] ? Math.round(expMap[exp]) : null;
+            });
+
+            // Region Comparison
+            const regResult = await db.execute({
+                sql: `SELECT region, AVG(baseSalary) as avgBase FROM submissions WHERE discipline = ? GROUP BY region`,
+                args: [profile.discipline]
+            });
+
+            const regMap = {};
+            regResult.rows.forEach(r => regMap[r.region] = r.avgBase);
+
+            const regionMultipliersKeys = Object.keys(regionMultipliers); // Use existing keys for consistency
+            regionComparison = regionMultipliersKeys.map(reg => {
+                return regMap[reg] ? Math.round(regMap[reg]) : null;
+            });
+
+        } catch (err) {
+            console.error("Error fetching chart data:", err);
+        }
+    }
 
     return {
         median: typicalBase,
         rangeLow,
         rangeHigh,
-        experienceTrend,
+        experienceTrend, // Will be null if < threshold
         qualificationTrend,
-        regionComparison,
-        distributionData,
+        regionComparison, // Will be null if < threshold
         userTotal,
-        submissionCount, // Return this so we can maybe show it in UI later
+        submissionCount,
         isHybrid: liveWeight > 0
     };
 }
@@ -235,6 +253,7 @@ app.post('/api/submit', async (req, res) => {
             data.baseSalary,
             data.bonus
         );
+        console.log(`[DEBUG] Submit: Base=${data.baseSalary}, Bonus=${data.bonus}, Total=${totalPackage}`);
 
         await db.execute({
             sql: `INSERT INTO submissions (

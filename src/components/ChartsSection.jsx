@@ -24,15 +24,19 @@ ChartJS.register(
 );
 
 export default function ChartsSection({ data }) {
-    const { experienceTrend, regionComparison, distributionData, userTotal } = data;
+    const { experienceTrend, regionComparison } = data;
+
+    // Helper to check if we have valid data (non-null values)
+    const hasExpData = experienceTrend && experienceTrend.some(v => v !== null);
+    const hasRegData = regionComparison && regionComparison.some(v => v !== null);
 
     // Chart 1: Experience vs Salary
     const expData = {
         labels: ['0–2 yrs', '3–5 yrs', '6–9 yrs', '10–14 yrs', '15+ yrs'],
         datasets: [
             {
-                label: 'Typical Base Salary (£)',
-                data: experienceTrend,
+                label: 'Average Base Salary (£)',
+                data: experienceTrend || [],
                 borderColor: '#001f3f',
                 backgroundColor: 'rgba(0, 31, 63, 0.5)',
                 tension: 0.3,
@@ -44,7 +48,7 @@ export default function ChartsSection({ data }) {
         responsive: true,
         plugins: {
             legend: { position: 'bottom' },
-            title: { display: true, text: 'Experience vs Salary' },
+            title: { display: true, text: 'Experience vs Salary (Live Data)' },
         },
     };
 
@@ -64,8 +68,8 @@ export default function ChartsSection({ data }) {
         ],
         datasets: [
             {
-                label: 'Typical Base Salary (£)',
-                data: regionComparison,
+                label: 'Average Base Salary (£)',
+                data: regionComparison || [],
                 backgroundColor: '#001f3f',
             },
         ],
@@ -75,70 +79,31 @@ export default function ChartsSection({ data }) {
         responsive: true,
         plugins: {
             legend: { display: false },
-            title: { display: true, text: 'Salary by Region' },
-        },
-    };
-
-    // Chart 3: Total Package Distribution
-    // Highlight user's bin
-    const distLabels = distributionData.map((d) => d.range);
-    const distCounts = distributionData.map((d) => d.count);
-
-    // Determine which bin the user falls into
-    let userBinIndex = -1;
-    if (userTotal < 30000) userBinIndex = 0;
-    else if (userTotal < 45000) userBinIndex = 1;
-    else if (userTotal < 60000) userBinIndex = 2;
-    else if (userTotal < 80000) userBinIndex = 3;
-    else if (userTotal < 100000) userBinIndex = 4;
-    else userBinIndex = 5;
-
-    const distColors = distLabels.map((_, i) =>
-        i === userBinIndex ? '#FF851B' : '#001f3f' // Orange for user, Navy for others
-    );
-
-    const distChartData = {
-        labels: distLabels,
-        datasets: [
-            {
-                label: 'Number of Professionals',
-                data: distCounts,
-                backgroundColor: distColors,
-            },
-        ],
-    };
-
-    const distOptions = {
-        responsive: true,
-        plugins: {
-            legend: { display: false },
-            title: { display: true, text: 'Total Package Distribution' },
-            tooltip: {
-                callbacks: {
-                    label: (context) => {
-                        if (context.dataIndex === userBinIndex) {
-                            return `You are here (${context.raw} others)`;
-                        }
-                        return `${context.raw} professionals`;
-                    },
-                },
-            },
+            title: { display: true, text: 'Salary by Region (Live Data)' },
         },
     };
 
     return (
         <div className={styles.chartsContainer}>
             <div className={styles.chartCard}>
-                <Line options={expOptions} data={expData} />
+                {hasExpData ? (
+                    <Line options={expOptions} data={expData} />
+                ) : (
+                    <div className={styles.noData}>
+                        <p><strong>Experience Trend</strong></p>
+                        <p>Not enough data yet. Contribute to unlock!</p>
+                    </div>
+                )}
             </div>
             <div className={styles.chartCard}>
-                <Bar options={regionOptions} data={regionData} />
-            </div>
-            <div className={`${styles.chartCard} ${styles.fullWidth}`}>
-                <Bar options={distOptions} data={distChartData} />
-                <p className={styles.chartNote}>
-                    Orange bar indicates your estimated position.
-                </p>
+                {hasRegData ? (
+                    <Bar options={regionOptions} data={regionData} />
+                ) : (
+                    <div className={styles.noData}>
+                        <p><strong>Regional Analysis</strong></p>
+                        <p>Not enough data yet. Contribute to unlock!</p>
+                    </div>
+                )}
             </div>
         </div>
     );
