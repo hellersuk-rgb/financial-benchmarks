@@ -13,15 +13,30 @@
     gap: 1.5rem;
 }
 
-border-radius: 0.5rem;
-font-size: 16px;
-/* iOS Fix: Prevent auto-zoom */
-font-family: inherit;
-background-color: white;
-appearance: none;
--webkit-appearance: none;
-width: 100%;
-box-sizing: border-box;
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+label {
+    font-weight: 600;
+    color: var(--color-slate-900);
+}
+
+select,
+input {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    font-size: 16px;
+    /* iOS Fix: Prevent auto-zoom */
+    font-family: inherit;
+    background-color: white;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* Custom arrow for selects */
