@@ -121,22 +121,22 @@ async function generateBenchmarks(db, profile, userTotal) {
 
     // Experience Multipliers
     const expMultipliers = {
-        '0–2 yrs': 0.85,
+        '0–2 yrs': 0.90,
         '3–5 yrs': 1.0,
-        '6–9 yrs': 1.15,
-        '10–14 yrs': 1.3,
-        '15+ yrs': 1.5,
+        '6–9 yrs': 1.10,
+        '10–14 yrs': 1.20,
+        '15+ yrs': 1.30,
     };
     const expMult = expMultipliers[profile.experience] || 1.0;
 
     // Qualification Multipliers (Cumulative uplifts based on 2025 Market Data)
     const qualMultipliers = {
         'Not yet': 1.0,
-        'Cert CILA': 1.20,
-        'Dip CILA': 1.50,
-        'Adv Dip CILA': 1.75,
-        'ACILA': 2.25,
-        'FCILA': 3.00
+        'Cert CILA': 1.05,
+        'Dip CILA': 1.15,
+        'Adv Dip CILA': 1.25,
+        'ACILA': 1.40,
+        'FCILA': 1.60
     };
     const qualMult = qualMultipliers[profile.qualification] || 1.0;
 
