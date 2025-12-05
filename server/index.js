@@ -291,6 +291,21 @@ app.get('/api/benchmarks', async (req, res) => {
     res.json({ message: 'Benchmarks API' });
 });
 
+// Temporary Debug Route to View Data
+app.get('/api/debug/view', async (req, res) => {
+    try {
+        const db = await getDb();
+        const result = await db.execute('SELECT * FROM submissions ORDER BY id DESC');
+        res.json({
+            count: result.rows.length,
+            data: result.rows
+        });
+    } catch (error) {
+        console.error('Error viewing data:', error);
+        res.status(500).json({ error: 'Failed to retrieve data' });
+    }
+});
+
 // Temporary Debug Route to Purge Data
 app.get('/api/debug/purge', async (req, res) => {
     try {
