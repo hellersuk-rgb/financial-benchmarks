@@ -47,7 +47,7 @@ export default function ChartsSection({ data }) {
     const expOptions = {
         responsive: true,
         plugins: {
-            legend: { position: 'bottom' },
+            legend: { display: false }, // User requested to remove blue rectangle (legend)
             title: { display: true, text: 'Experience vs Salary (Live Data)' },
         },
     };

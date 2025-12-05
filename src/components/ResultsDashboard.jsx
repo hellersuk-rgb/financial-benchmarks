@@ -1,7 +1,6 @@
 import QualificationPath from './QualificationPath';
 import SummaryTile from './SummaryTile';
 import ChartsSection from './ChartsSection';
-import Insights from './Insights';
 import styles from './ResultsDashboard.module.css';
 
 export default function ResultsDashboard({ data, formData }) {
@@ -19,12 +18,12 @@ export default function ResultsDashboard({ data, formData }) {
                 <div className={styles.tilesGrid}>
                     <SummaryTile
                         title="Median for your profile"
-                        value={`£${benchmarks.median.toLocaleString()}`}
-                        subtext="Typical base salary for similar roles"
+                        value={benchmarks.median ? `£${benchmarks.median.toLocaleString()}` : 'Awaiting data'}
+                        subtext={benchmarks.median ? "Typical base salary for similar roles" : `Need ${3 - benchmarks.submissionCount} more submissions`}
                     />
                     <SummaryTile
                         title="Typical range"
-                        value={`£${benchmarks.rangeLow.toLocaleString()} - £${benchmarks.rangeHigh.toLocaleString()}`}
+                        value={benchmarks.rangeLow ? `£${benchmarks.rangeLow.toLocaleString()} - £${benchmarks.rangeHigh.toLocaleString()}` : '—'}
                         subtext="What most professionals with a similar profile earn"
                     />
                     <SummaryTile
@@ -48,7 +47,6 @@ export default function ResultsDashboard({ data, formData }) {
                 <ChartsSection data={benchmarks} />
             </div>
 
-            <Insights />
         </div>
     );
 }

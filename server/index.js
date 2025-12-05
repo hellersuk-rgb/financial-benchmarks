@@ -226,83 +226,68 @@ async function generateBenchmarks(db, profile, userTotal) {
                 return regMap[reg] ? Math.round(regMap[reg]) : null;
             });
 
-        } catch (err) {
-            console.error("Error fetching chart data:", err);
-        }
+        };
     }
 
-    return {
-        median: typicalBase,
-        rangeLow,
-        rangeHigh,
-        experienceTrend, // Will be null if < threshold
-        qualificationTrend,
-        regionComparison, // Will be null if < threshold
-        userTotal,
-        submissionCount,
-        isHybrid: liveWeight > 0
-    };
-}
+    app.post('/api/submit', async (req, res) => {
+        try {
+            const db = await getDb();
+            const data = req.body;
 
-app.post('/api/submit', async (req, res) => {
-    try {
-        const db = await getDb();
-        const data = req.body;
+            const totalPackage = calculateTotalPackage(
+                data.baseSalary,
+                data.bonus
+            );
+            console.log(`[DEBUG] Submit: Base=${data.baseSalary}, Bonus=${data.bonus}, Total=${totalPackage}`);
 
-        const totalPackage = calculateTotalPackage(
-            data.baseSalary,
-            data.bonus
-        );
-        console.log(`[DEBUG] Submit: Base=${data.baseSalary}, Bonus=${data.bonus}, Total=${totalPackage}`);
-
-        await db.execute({
-            sql: `INSERT INTO submissions (
+            await db.execute({
+                sql: `INSERT INTO submissions (
         jobTitle, discipline, region, experience, qualification, 
         baseSalary, bonus, totalPackage
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            args: [
-                data.jobTitle,
-                data.discipline,
-                data.region,
-                data.experience,
-                data.qualification,
-                data.baseSalary,
-                data.bonus,
-                totalPackage,
-            ]
-        });
+                args: [
+                    data.jobTitle,
+                    data.discipline,
+                    data.region,
+                    data.experience,
+                    data.qualification,
+                    data.baseSalary,
+                    data.bonus,
+                    totalPackage,
+                ]
+            });
 
-        // Pass db to generateBenchmarks
-        const benchmarks = await generateBenchmarks(db, data, totalPackage);
-        res.json(benchmarks);
-    } catch (error) {
-        console.error('Error submitting data:', error);
-        res.status(500).json({ error: 'Failed to submit data' });
-    }
-});
-
-app.get('/api/benchmarks', async (req, res) => {
-    // Placeholder for future aggregate data endpoint
-    res.json({ message: 'Benchmarks API' });
-});
-
-// Serve static files from the React app
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-app.use(express.static(path.join(__dirname, '../dist')));
-
-// The "catchall" handler: for any request that doesn't
-// match one above, send back React's index.html file.
-app.get(/.*/, (req, res) => {
-    res.sendFile(path.join(__dirname, '../dist/index.html'));
-});
-
-initializeDb().then(() => {
-    app.listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
+            // Pass db to generateBenchmarks
+            const benchmarks = await generateBenchmarks(db, data, totalPackage);
+            res.json(benchmarks);
+        } catch (error) {
+            console.error('Error submitting data:', error);
+            res.status(500).json({ error: 'Failed to submit data' });
+        }
     });
-});
+
+    app.get('/api/benchmarks', async (req, res) => {
+        // Placeholder for future aggregate data endpoint
+        res.json({ message: 'Benchmarks API' });
+    });
+
+    // Serve static files from the React app
+    import path from 'path';
+    import { fileURLToPath } from 'url';
+
+    const __filename = fileURLToPath(import.meta.url);
+    const __dirname = path.dirname(__filename);
+
+    app.use(express.static(path.join(__dirname, '../dist')));
+
+    // The "catchall" handler: for any request that doesn't
+    // match one above, send back React's index.html file.
+    app.get(/.*/, (req, res) => {
+        res.sendFile(path.join(__dirname, '../dist/index.html'));
+    });
+
+    initializeDb().then(() => {
+        app.listen(PORT, () => {
+            console.log(`Server running on http://localhost:${PORT}`);
+        });
+    });
