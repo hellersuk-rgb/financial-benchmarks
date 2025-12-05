@@ -55,6 +55,33 @@ input:focus {
     box-shadow: 0 0 0 2px rgba(0, 31, 63, 0.2);
 }
 
+.submitButton {
+    background-color: var(--color-navy);
+    color: white;
+    padding: 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+    -webkit-appearance: none;
+}
+
+.submitButton:hover {
+    background-color: #003366;
+    /* Slightly lighter navy or custom hover color */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.submitButton:active {
+    transform: translateY(0);
+}
+
 .marginTop {
     margin-top: 0.5rem;
 }
