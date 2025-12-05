@@ -77,7 +77,7 @@ async function generateBenchmarks(db, profile, userTotal) {
 
     try {
         const result = await db.execute({
-            sql: `SELECT AVG(totalPackage) as avgPkg, COUNT(*) as count FROM submissions WHERE discipline = ? AND totalPackage <= ?`,
+            sql: `SELECT AVG(baseSalary) as avgBase, COUNT(*) as count FROM submissions WHERE discipline = ? AND baseSalary <= ?`,
             args: [profile.discipline, outlierCutoff]
         });
 
@@ -85,7 +85,7 @@ async function generateBenchmarks(db, profile, userTotal) {
             const row = result.rows[0];
             submissionCount = row.count;
             // Use the live average as the "Live Median" proxy
-            liveMedian = row.avgPkg;
+            liveMedian = row.avgBase;
         }
     } catch (err) {
         console.error("Error fetching live data:", err);
