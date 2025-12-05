@@ -1,7 +1,13 @@
 .navbar {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
     width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: all 0.3s ease;
 }
 
 .container {
@@ -24,10 +30,8 @@
     background-color: #0f172a;
     /* Dark Slate Blue */
     width: 3.5rem;
-    /* ~56px */
     height: 3.5rem;
     border-radius: 0.75rem;
-    /* rounded-2xl equivalent */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -75,15 +79,68 @@
     color: #000000;
 }
 
+/* Mobile Toggle - Hidden on Desktop */
+.mobileToggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #0f172a;
+    padding: 0.5rem;
+}
+
 @media (max-width: 768px) {
     .container {
-        flex-direction: column;
-        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 1rem;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logoLink {
+        flex: 0 1 auto;
+    }
+
+    .logoText {
+        font-size: 1.1rem;
+    }
+
+    .logoWrapper {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.5rem;
+    }
+
+    .mobileToggle {
+        display: block;
+        flex-shrink: 0;
     }
 
     .links {
-        gap: 1.5rem;
-        flex-wrap: wrap;
-        justify-content: center;
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        padding-top: 1rem;
+        border-top: 1px solid #f1f5f9;
+        margin-top: 0.5rem;
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .links.mobileOpen {
+        display: flex;
+    }
+
+    .link {
+        width: 100%;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f8fafc;
+        font-size: 1.1rem;
+    }
+
+    .link:last-child {
+        border-bottom: none;
     }
 }

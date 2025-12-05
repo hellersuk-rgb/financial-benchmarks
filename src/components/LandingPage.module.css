@@ -9,11 +9,22 @@
     color: white;
     padding: 0 1rem 2rem 1rem;
     text-align: center;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
-    background-position: center center;
+    position: relative;
+    overflow: hidden;
+    /* Premium Radial Glow */
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 60%);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+    pointer-events: none;
 }
 
 .heroContent {
@@ -22,6 +33,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    position: relative;
+    z-index: 1;
 }
 
 .heroLogo {
@@ -59,8 +72,10 @@
     font-weight: 800;
     line-height: 1.1;
     margin-bottom: 1rem;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    /* Tightened */
     color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
 .hero p {
@@ -151,6 +166,8 @@
     font-size: 2.5rem;
     color: #0f172a;
     font-weight: 700;
+    letter-spacing: -0.03em;
+    /* Tightened */
 }
 
 .stepsGrid {
@@ -257,202 +274,8 @@
     font-weight: 800;
     margin-bottom: 1.5rem;
     line-height: 1.1;
-    letter-spacing: -0.02em;
-}
-
-.rolesText small {
-    color: #2563eb;
-    /* Blue-600 */
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    display: block;
-    margin-bottom: 1rem;
-    font-size: 0.875rem;
-}
-
-.rolesText p {
-    color: #475569;
-    font-size: 1.125rem;
-    line-height: 1.75;
-    margin-bottom: 2.5rem;
-}
-
-.featureList {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-}
-
-.featureList li {
-    position: relative;
-    padding-left: 2rem;
-    color: #334155;
-    font-weight: 500;
-    font-size: 1.05rem;
-}
-
-.featureList li::before {
-    content: "✓";
-    color: #2563eb;
-    font-weight: 900;
-    font-size: 1.25rem;
-    position: absolute;
-    left: 0;
-    top: -0.1rem;
-}
-
-.rolesGrid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-}
-
-.roleCard {
-    background: white;
-    padding: 2rem;
-    border-radius: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 1rem;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    transition: all 0.3s ease;
-}
-
-.roleCard:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    border-color: #cbd5e1;
-}
-
-.roleCard svg {
-    color: #2563eb;
-    /* Blue-600 */
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: 0.5rem;
-}
-
-.roleCard span {
-    font-weight: 700;
-    color: #0f172a;
-    font-size: 1.1rem;
-}
-
-@media (max-width: 768px) {
-    .hero {
-        padding: 2rem 1rem;
-    }
-
-    .heroLogo {
-        height: 120px !important;
-        margin-bottom: 1rem;
-    }
-
-    .hero h1 {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-    }
-
-    .hero p {
-        font-size: 1.25rem;
-    }
-
-    overflow: hidden;
-}
-
-.stepCard:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    border-color: #cbd5e1;
-}
-
-.stepNumber {
-    position: absolute;
-    top: -1rem;
-    right: -0.5rem;
-    font-size: 6rem;
-    font-weight: 900;
-    color: #0f172a;
-    opacity: 0.05;
-    line-height: 1;
-    pointer-events: none;
-    font-family: 'Inter', sans-serif;
-}
-
-.iconBox {
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1.5rem;
-    position: relative;
-    z-index: 1;
-}
-
-.blueIcon {
-    background-color: #eff6ff;
-    color: #2563eb;
-}
-
-.emeraldIcon {
-    background-color: #ecfdf5;
-    color: #059669;
-}
-
-.purpleIcon {
-    background-color: #faf5ff;
-    color: #9333ea;
-}
-
-.iconSvg {
-    width: 1.75rem;
-    height: 1.75rem;
-}
-
-.stepCard h3 {
-    font-size: 1.5rem;
-    color: #0f172a;
-    margin-bottom: 1rem;
-    font-weight: 700;
-    position: relative;
-    z-index: 1;
-}
-
-.stepCard p {
-    color: #64748b;
-    line-height: 1.6;
-    font-size: 1.05rem;
-    position: relative;
-    z-index: 1;
-}
-
-/* Roles Section */
-.roles {
-    padding: 6rem 1rem;
-    background-color: #f8fafc;
-}
-
-.rolesContent {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5rem;
-    align-items: center;
-}
-
-.rolesText h2 {
-    font-size: 3rem;
-    color: #0f172a;
-    font-weight: 800;
-    margin-bottom: 1.5rem;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    /* Tightened */
 }
 
 .rolesText small {
