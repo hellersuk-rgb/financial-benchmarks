@@ -281,27 +281,12 @@ app.post('/api/submit', async (req, res) => {
         const benchmarks = await generateBenchmarks(db, data, totalPackage);
         res.json(benchmarks);
     } catch (error) {
-        console.error('Error submitting data:', error);
-        res.status(500).json({ error: 'Failed to submit data' });
-    }
-});
+        app.get(/.*/, (req, res) => {
+            res.sendFile(path.join(__dirname, '../dist/index.html'));
+        });
 
-app.get('/api/benchmarks', async (req, res) => {
-    // Placeholder for future aggregate data endpoint
-    res.json({ message: 'Benchmarks API' });
-});
-
-// Serve static files from the React app
-app.use(express.static(path.join(__dirname, '../dist')));
-
-// The "catchall" handler: for any request that doesn't
-// match one above, send back React's index.html file.
-app.get(/.*/, (req, res) => {
-    res.sendFile(path.join(__dirname, '../dist/index.html'));
-});
-
-initializeDb().then(() => {
-    app.listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
-    });
-});
+        initializeDb().then(() => {
+            app.listen(PORT, () => {
+                console.log(`Server running on http://localhost:${PORT}`);
+            });
+        });
