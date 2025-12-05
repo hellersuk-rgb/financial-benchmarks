@@ -1,8 +1,14 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import styles from './Navbar.module.css';
 import logo from '../assets/images/logo/exchangestreet.png';
 
 export default function Navbar() {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+    const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
     return (
         <nav className={styles.navbar}>
             <div className={styles.container}>
@@ -12,10 +18,17 @@ export default function Navbar() {
                     </div>
                     <span className={styles.logoText}>Adjuster Benchmarks</span>
                 </Link>
-                <div className={styles.links}>
-                    <Link to="/" className={styles.link}>Home</Link>
-                    <Link to="/benchmark" className={styles.link}>Benchmark Salary</Link>
-                    <Link to="/methodology" className={styles.link}>Methodology</Link>
+
+                {/* Mobile Menu Toggle */}
+                <button className={styles.mobileToggle} onClick={toggleMenu} aria-label="Toggle menu">
+                    {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
+
+                {/* Desktop Links */}
+                <div className={`${styles.links} ${isMenuOpen ? styles.mobileOpen : ''}`}>
+                    <Link to="/" className={styles.link} onClick={() => setIsMenuOpen(false)}>Home</Link>
+                    <Link to="/benchmark" className={styles.link} onClick={() => setIsMenuOpen(false)}>Benchmark Salary</Link>
+                    <Link to="/methodology" className={styles.link} onClick={() => setIsMenuOpen(false)}>Methodology</Link>
                 </div>
             </div>
         </nav>
