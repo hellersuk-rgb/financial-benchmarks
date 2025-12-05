@@ -34,20 +34,6 @@ input {
     font-family: inherit;
     background-color: white;
     appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-/* Custom arrow for selects */
-select {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-    cursor: pointer;
-    transition: background-color 0.2s, transform 0.1s;
-    width: 100%;
-    position: relative;
-    z-index: 10;
-    -webkit-appearance: none;
 }
 
 .submitButton:hover {
