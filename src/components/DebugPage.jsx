@@ -1,5 +1,25 @@
 import { useState, useEffect } from 'react';
-import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronRight, RefreshCw, BarChart3, Users, PoundSterling } from 'lucide-react';
+import { Bar } from 'react-chartjs-2';
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend,
+} from 'chart.js';
+import styles from './DebugPage.module.css';
+
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend
+);
 
 export default function DebugPage() {
     const [data, setData] = useState(null);
@@ -9,21 +29,18 @@ export default function DebugPage() {
     const fetchData = async () => {
         setLoading(true);
         try {
-            // Use relative path so it works in prod and dev
             const res = await fetch('/api/debug/view');
             const json = await res.json();
             setData(json);
-            // Auto-expand all by default for quick view
-            const allExpanded = {};
+
+            // Auto-expand top level only
+            const initialExpand = {};
             if (json.groupedData) {
                 Object.keys(json.groupedData).forEach(job => {
-                    allExpanded[job] = true;
-                    Object.keys(json.groupedData[job]).forEach(disc => {
-                        allExpanded[`${job}-${disc}`] = true;
-                    });
+                    initialExpand[job] = true;
                 });
             }
-            setExpanded(allExpanded);
+            setExpanded(initialExpand);
         } catch (err) {
             console.error(err);
         } finally {
@@ -39,85 +56,126 @@ export default function DebugPage() {
         setExpanded(prev => ({ ...prev, [key]: !prev[key] }));
     };
 
-    if (loading) return <div className="p-8 text-center">Loading data...</div>;
-    if (!data) return <div className="p-8 text-center">No data found.</div>;
+    if (loading) return <div className="flex justify-center items-center h-screen">Loading dashboard...</div>;
+    if (!data) return <div className="text-center p-8">No data available.</div>;
+
+    // Calculate Stats
+    const totalSubmissions = data.totalCount;
+    let totalSalary = 0;
+    let maxSalary = 0;
+    let disciplineCounts = {};
+
+    Object.values(data.groupedData).forEach(disciplines => {
+        Object.entries(disciplines).forEach(([disc, rows]) => {
+            disciplineCounts[disc] = (disciplineCounts[disc] || 0) + rows.length;
+            rows.forEach(row => {
+                totalSalary += row.baseSalary;
+                if (row.totalPackage > maxSalary) maxSalary = row.totalPackage;
+            });
+        });
+    });
+
+    const avgSalary = totalSubmissions > 0 ? Math.round(totalSalary / totalSubmissions) : 0;
+
+    // Chart Data
+    const chartData = {
+        labels: Object.keys(disciplineCounts),
+        datasets: [
+            {
+                label: 'Submissions',
+                data: Object.values(disciplineCounts),
+                backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                borderRadius: 4,
+            },
+        ],
+    };
+
+    const chartOptions = {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            title: { display: true, text: 'Submissions by Discipline' },
+        },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+    };
 
     return (
-        <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h1>Live Data Dashboard</h1>
-                <button
-                    onClick={fetchData}
-                    style={{
-                        display: 'flex', alignItems: 'center', gap: '0.5rem',
-                        padding: '0.5rem 1rem', background: '#0f172a', color: 'white',
-                        border: 'none', borderRadius: '0.5rem', cursor: 'pointer'
-                    }}
-                >
-                    <RefreshCw size={16} /> Refresh ({data.totalCount} submissions)
+        <div className={styles.container}>
+            <div className={styles.header}>
+                <h1 className={styles.title}>Admin Dashboard</h1>
+                <button onClick={fetchData} className={styles.refreshBtn}>
+                    <RefreshCw size={18} /> Refresh Data
                 </button>
             </div>
 
+            {/* Stats Overview */}
+            <div className={styles.statsGrid}>
+                <div className={styles.statCard}>
+                    <div className={styles.statLabel}><Users size={16} style={{ display: 'inline', marginRight: 8 }} /> Total Submissions</div>
+                    <div className={styles.statValue}>{totalSubmissions}</div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statLabel}><PoundSterling size={16} style={{ display: 'inline', marginRight: 8 }} /> Avg Base Salary</div>
+                    <div className={styles.statValue}>£{avgSalary.toLocaleString()}</div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statLabel}><BarChart3 size={16} style={{ display: 'inline', marginRight: 8 }} /> Top Earner</div>
+                    <div className={styles.statValue}>£{maxSalary.toLocaleString()}</div>
+                </div>
+            </div>
+
+            {/* Chart Section */}
+            <div style={{ background: 'white', padding: '2rem', borderRadius: '1rem', marginBottom: '3rem', border: '1px solid #e2e8f0' }}>
+                <Bar data={chartData} options={chartOptions} height={80} />
+            </div>
+
+            {/* Detailed Data */}
+            <h2 className={styles.sectionTitle}>Detailed Records</h2>
+
             {Object.entries(data.groupedData).map(([jobTitle, disciplines]) => (
-                <div key={jobTitle} style={{ marginBottom: '1.5rem', border: '1px solid #e2e8f0', borderRadius: '0.5rem', overflow: 'hidden' }}>
-                    <div
-                        onClick={() => toggle(jobTitle)}
-                        style={{
-                            padding: '1rem', background: '#f8fafc', cursor: 'pointer',
-                            display: 'flex', alignItems: 'center', fontWeight: 'bold', fontSize: '1.1rem'
-                        }}
-                    >
-                        {expanded[jobTitle] ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
-                        <span style={{ marginLeft: '0.5rem' }}>{jobTitle}</span>
+                <div key={jobTitle} className={styles.jobGroup}>
+                    <div className={styles.jobHeader} onClick={() => toggle(jobTitle)}>
+                        {expanded[jobTitle] ? <ChevronDown size={24} /> : <ChevronRight size={24} />}
+                        <span className={styles.jobTitle}>{jobTitle}</span>
+                        <span className={styles.countBadge} style={{ marginLeft: 'auto' }}>
+                            {Object.values(disciplines).reduce((acc, rows) => acc + rows.length, 0)} records
+                        </span>
                     </div>
 
                     {expanded[jobTitle] && (
-                        <div style={{ padding: '1rem' }}>
+                        <div className={styles.disciplineGrid}>
                             {Object.entries(disciplines).map(([discipline, rows]) => (
-                                <div key={discipline} style={{ marginBottom: '1rem' }}>
-                                    <div
-                                        onClick={() => toggle(`${jobTitle}-${discipline}`)}
-                                        style={{
-                                            padding: '0.5rem', background: '#f1f5f9', cursor: 'pointer',
-                                            display: 'flex', alignItems: 'center', fontWeight: '600', borderRadius: '0.25rem'
-                                        }}
-                                    >
-                                        {expanded[`${jobTitle}-${discipline}`] ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                                        <span style={{ marginLeft: '0.5rem' }}>{discipline} ({rows.length})</span>
+                                <div key={discipline} className={styles.disciplineCard}>
+                                    <div className={styles.disciplineHeader}>
+                                        <span>{discipline}</span>
+                                        <span className={styles.countBadge}>{rows.length}</span>
                                     </div>
-
-                                    {expanded[`${jobTitle}-${discipline}`] && (
-                                        <div style={{ overflowX: 'auto', marginTop: '0.5rem' }}>
-                                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
-                                                <thead>
-                                                    <tr style={{ borderBottom: '2px solid #e2e8f0', textAlign: 'left' }}>
-                                                        <th style={{ padding: '0.5rem' }}>ID</th>
-                                                        <th style={{ padding: '0.5rem' }}>Region</th>
-                                                        <th style={{ padding: '0.5rem' }}>Exp</th>
-                                                        <th style={{ padding: '0.5rem' }}>Qual</th>
-                                                        <th style={{ padding: '0.5rem', textAlign: 'right' }}>Base (£)</th>
-                                                        <th style={{ padding: '0.5rem', textAlign: 'right' }}>Bonus (£)</th>
-                                                        <th style={{ padding: '0.5rem', textAlign: 'right' }}>Total (£)</th>
-                                                        <th style={{ padding: '0.5rem' }}>Date</th>
+                                    <div className={styles.tableContainer}>
+                                        <table className={styles.table}>
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Exp</th>
+                                                    <th className={styles.amount}>Base</th>
+                                                    <th className={styles.amount}>Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {rows.map(row => (
+                                                    <tr key={row.id}>
+                                                        <td>{row.id}</td>
+                                                        <td>{row.experience.split(' ')[0]}</td>
+                                                        <td className={styles.amount}>£{(row.baseSalary / 1000).toFixed(0)}k</td>
+                                                        <td className={`${styles.amount} ${styles.total} ${row.totalPackage > 150000 ? styles.outlier : ''}`}>
+                                                            £{(row.totalPackage / 1000).toFixed(0)}k
+                                                        </td>
                                                     </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {rows.map(row => (
-                                                        <tr key={row.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                                            <td style={{ padding: '0.5rem' }}>{row.id}</td>
-                                                            <td style={{ padding: '0.5rem' }}>{row.region}</td>
-                                                            <td style={{ padding: '0.5rem' }}>{row.experience}</td>
-                                                            <td style={{ padding: '0.5rem' }}>{row.qualification}</td>
-                                                            <td style={{ padding: '0.5rem', textAlign: 'right' }}>{row.baseSalary.toLocaleString()}</td>
-                                                            <td style={{ padding: '0.5rem', textAlign: 'right' }}>{row.bonus.toLocaleString()}</td>
-                                                            <td style={{ padding: '0.5rem', textAlign: 'right', fontWeight: 'bold' }}>{row.totalPackage.toLocaleString()}</td>
-                                                            <td style={{ padding: '0.5rem', color: '#64748b' }}>{new Date(row.createdAt).toLocaleDateString()}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    )}
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             ))}
                         </div>
