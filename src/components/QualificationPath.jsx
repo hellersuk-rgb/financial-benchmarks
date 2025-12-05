@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import styles from './QualificationPath.module.css';
 
 export default function QualificationPath({ data }) {
@@ -12,7 +13,7 @@ export default function QualificationPath({ data }) {
                 {data.map((item, index) => (
                     <div
                         key={item.label}
-                        className={`${styles.item} ${item.isCurrent ? styles.current : ''}`}
+                        className={`${styles.item} ${item.isCurrent ? styles.current : ''} ${item.locked ? styles.locked : ''}`}
                     >
                         <div className={styles.labelGroup}>
                             <div className={styles.marker}>
@@ -20,7 +21,17 @@ export default function QualificationPath({ data }) {
                             </div>
                             <span className={styles.label}>{item.label}</span>
                         </div>
-                        <span className={styles.value}>£{item.value.toLocaleString()}</span>
+
+                        {item.locked ? (
+                            <div className={styles.lockedBadge}>
+                                <Users size={14} />
+                                <span>Awaiting data ({item.count}/{item.threshold})</span>
+                            </div>
+                        ) : (
+                            <span className={styles.value}>
+                                {item.value ? `£${item.value.toLocaleString()}` : '—'}
+                            </span>
+                        )}
                     </div>
                 ))}
             </div>
