@@ -176,7 +176,7 @@ async function generateBenchmarks(db, profile, userTotal) {
 
         return {
             label: q,
-            value: Math.round(val * hybridRatio),
+            value: isLocked ? null : Math.round(val * hybridRatio), // Strictly hide value if locked
             isCurrent: q === profile.qualification,
             locked: isLocked,
             count: count,
