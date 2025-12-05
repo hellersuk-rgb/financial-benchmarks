@@ -226,7 +226,9 @@ async function generateBenchmarks(db, profile, userTotal) {
                 return regMap[reg] ? Math.round(regMap[reg]) : null;
             });
 
-        };
+        } catch (err) {
+            console.error("Error fetching chart data:", err);
+        }
     }
 
     app.post('/api/submit', async (req, res) => {
