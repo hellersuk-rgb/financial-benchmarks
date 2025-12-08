@@ -160,14 +160,29 @@ async function generateBenchmarks(db, profile, userTotal) {
     const expMult = expMultipliers[profile.experience] || 1.0;
 
     // Qualification Multipliers (Cumulative uplifts based on 2025 Market Data)
-    const qualMultipliers = {
-        'Not yet': 1.0,
-        'Cert CILA': 1.05,
-        'Dip CILA': 1.10,
-        'Adv Dip CILA': 1.15,
-        'ACILA': 1.25, // Uplifted from 1.20
-        'FCILA': 1.40  // Uplifted from 1.25
-    };
+    // Qualification Multipliers (Differentiated by Role)
+    let qualMultipliers = {};
+    if (profile.jobTitle === 'Claims Handler') {
+        // Handlers get minimal uplift for high-level adjuster exams
+        qualMultipliers = {
+            'Not yet': 1.0,
+            'Cert CILA': 1.05,
+            'Dip CILA': 1.08,
+            'Adv Dip CILA': 1.10,
+            'ACILA': 1.15,
+            'FCILA': 1.20
+        };
+    } else {
+        // Adjusters get significant market value from Chartership
+        qualMultipliers = {
+            'Not yet': 1.0,
+            'Cert CILA': 1.05,
+            'Dip CILA': 1.10,
+            'Adv Dip CILA': 1.15,
+            'ACILA': 1.25,
+            'FCILA': 1.40
+        };
+    }
     const qualMult = qualMultipliers[profile.qualification] || 1.0;
 
     // Calculate Final Typical Base
