@@ -29,6 +29,7 @@ export default function Navbar() {
                     <Link to="/" className={styles.link} onClick={() => setIsMenuOpen(false)}>Home</Link>
                     <Link to="/benchmark" className={styles.link} onClick={() => setIsMenuOpen(false)}>Benchmark Salary</Link>
                     <Link to="/methodology" className={styles.link} onClick={() => setIsMenuOpen(false)}>Methodology</Link>
+                    <Link to="/debug" className={styles.link} style={{ color: '#ef4444' }} onClick={() => setIsMenuOpen(false)}>Admin</Link>
                 </div>
             </div>
         </nav>

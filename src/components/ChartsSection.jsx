@@ -8,6 +8,7 @@ import {
     Title,
     Tooltip,
     Legend,
+    Filler // Required for 'fill: true'
 } from 'chart.js';
 import { Line, Bar } from 'react-chartjs-2';
 import styles from './ChartsSection.module.css';
@@ -20,7 +21,8 @@ ChartJS.register(
     BarElement,
     Title,
     Tooltip,
-    Legend
+    Legend,
+    Filler
 );
 
 export default function ChartsSection({ data }) {
@@ -38,8 +40,20 @@ export default function ChartsSection({ data }) {
                 label: 'Average Base Salary (£)',
                 data: experienceTrend || [],
                 borderColor: '#001f3f',
-                backgroundColor: 'rgba(0, 31, 63, 0.5)',
-                tension: 0.3,
+                backgroundColor: (context) => {
+                    const ctx = context.chart.ctx;
+                    const gradient = ctx.createLinearGradient(0, 0, 0, 400); // Approximate height, or use context.chart.chartArea
+                    gradient.addColorStop(0, 'rgba(0, 31, 63, 0.6)');
+                    gradient.addColorStop(1, 'rgba(0, 31, 63, 0.0)');
+                    return gradient;
+                },
+                tension: 0.4, // Smoother curve
+                fill: true,   // Enable the gradient fill
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#001f3f',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
             },
         ],
     };

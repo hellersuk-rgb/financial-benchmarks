@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import InputForm from './InputForm';
+import SubmissionWizard from './SubmissionWizard';
 import ResultsDashboard from './ResultsDashboard';
 
 function BenchmarkPage() {
@@ -93,7 +93,7 @@ function BenchmarkPage() {
                         <p style={{ marginTop: '1rem', color: '#64748b' }}>Analyzing market data...</p>
                     </div>
                 ) : (
-                    <InputForm onSubmit={handleFormSubmit} />
+                    <SubmissionWizard onSubmit={handleFormSubmit} />
                 )}
             </div>
         </div>

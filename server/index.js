@@ -51,7 +51,7 @@ async function generateBenchmarks(db, profile, userTotal) {
             'Commercial Property': { min: 28000, max: 50000 },
             'Major Loss (Property)': { min: 45000, max: 75000 },
             'HNW / Private Clients': { min: 35000, max: 60000 },
-            'Liability / Casualty': { min: 35000, max: 60000 },
+            'Liability / Casualty': { min: 32000, max: 58000 }, // Tuned down from 35-60k
             'Energy': { min: 55000, max: 120000 },
             'Engineering / Construction': { min: 50000, max: 90000 },
             'Financial Lines': { min: 50000, max: 90000 },
@@ -151,7 +151,7 @@ async function generateBenchmarks(db, profile, userTotal) {
         expMultipliers = {
             '0–2 yrs': 0.90,
             '3–5 yrs': 1.0,
-            '6–9 yrs': 1.25,
+            '6–9 yrs': 1.15, // Tuned down from 1.25
             '10–14 yrs': 1.45,
             '15+ yrs': 1.60,
         };
@@ -394,8 +394,25 @@ app.get('/api/benchmarks', async (req, res) => {
 // Temporary Debug Route to View Data
 app.get('/api/debug/view', async (req, res) => {
     try {
+        const { sort = 'date', order = 'desc' } = req.query;
+        console.log(`[DEBUG] /api/debug/view Params: sort=${sort}, order=${order}`);
+
         const db = await getDb();
-        const result = await db.execute('SELECT * FROM submissions ORDER BY jobTitle, discipline, id DESC');
+
+        // Safe Sort Logic (Whitelist)
+        let sortColumn = 'id'; // Default (Date/ID proxy)
+        if (sort === 'date') sortColumn = 'createdAt';
+        if (sort === 'base') sortColumn = 'baseSalary';
+        if (sort === 'total') sortColumn = 'totalPackage';
+
+        const sortDirection = order === 'asc' ? 'ASC' : 'DESC';
+
+        // ORDER BY jobTitle, discipline (for grouping), then the user's choice
+        // Use COALESCE for safety ensuring valid comparisons if data is missing
+        const sql = `SELECT * FROM submissions ORDER BY jobTitle, discipline, ${sortColumn} ${sortDirection}`;
+        console.log(`[DEBUG] SQL: ${sql}`);
+
+        const result = await db.execute(sql);
 
         // Group by Job Title -> Discipline
         const grouped = {};
