@@ -46,8 +46,12 @@ export default function ChartsSection({ data }) {
 
     const expOptions = {
         responsive: true,
+        animation: {
+            duration: 2000,
+            easing: 'easeOutQuart'
+        },
         plugins: {
-            legend: { display: false }, // User requested to remove blue rectangle (legend)
+            legend: { display: false },
             title: { display: true, text: 'Experience vs Salary (Live Data)' },
         },
     };
@@ -77,6 +81,10 @@ export default function ChartsSection({ data }) {
 
     const regionOptions = {
         responsive: true,
+        animation: {
+            duration: 2000,
+            easing: 'easeOutQuart'
+        },
         plugins: {
             legend: { display: false },
             title: { display: true, text: 'Salary by Region (Live Data)' },

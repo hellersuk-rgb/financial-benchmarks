@@ -1,0 +1,60 @@
+--- Hybrid Logic Status ---
+Thresholds: Standard = 50, Niche = 10
+
+Total Submissions: 86
+
+[Commercial Property]
+  Count: 22
+  Type: Niche
+  Status: FULLY LIVE (100%)
+--------------------------------
+[Major Loss (Property)]
+  Count: 21
+  Type: Niche
+  Status: FULLY LIVE (100%)
+--------------------------------
+[Liability / Casualty]
+  Count: 11
+  Type: Standard
+  Status: Hybrid (13.3% Live)
+--------------------------------
+[Domestic Property]
+  Count: 11
+  Type: Niche
+  Status: FULLY LIVE (100%)
+--------------------------------
+[HNW / Private Clients]
+  Count: 7
+  Type: Niche
+  Status: Hybrid (40.0% Live)
+--------------------------------
+[Forensic Accounting / Business Interruption]
+  Count: 3
+  Type: Niche
+  Status: Hybrid (0.0% Live)
+--------------------------------
+[Energy]
+  Count: 3
+  Type: Niche
+  Status: Hybrid (0.0% Live)
+--------------------------------
+[Building Surveying]
+  Count: 3
+  Type: Standard
+  Status: Hybrid (0.0% Live)
+--------------------------------
+[Subsidence]
+  Count: 2
+  Type: Standard
+  Status: Hybrid (0.0% Live)
+--------------------------------
+[Engineering / Construction]
+  Count: 2
+  Type: Niche
+  Status: Hybrid (0.0% Live)
+--------------------------------
+[Financial Lines]
+  Count: 1
+  Type: Niche
+  Status: Hybrid (0.0% Live)
+--------------------------------

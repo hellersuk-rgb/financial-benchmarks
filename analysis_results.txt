@@ -1,0 +1,57 @@
+--- Multiplier Analysis: Predicted vs Actual ---
+
+[Experience Analysis]
+  0–2 yrs:
+    Predicted Multiplier: 0.9
+    Actual Avg Salary: £33125
+    Observed Uplift (vs 3-5yrs): 0.79x
+    -> DISCREPANCY: Model expects 0.9, Reality is 0.79
+  3–5 yrs:
+    Predicted Multiplier: 1
+    Actual Avg Salary: £42036
+    Observed Uplift (vs 3-5yrs): 1.00x
+  6–9 yrs:
+    Predicted Multiplier: 1.1
+    Actual Avg Salary: £61200
+    Observed Uplift (vs 3-5yrs): 1.46x
+    -> DISCREPANCY: Model expects 1.1, Reality is 1.46
+  10–14 yrs:
+    Predicted Multiplier: 1.15
+    Actual Avg Salary: £72136
+    Observed Uplift (vs 3-5yrs): 1.72x
+    -> DISCREPANCY: Model expects 1.15, Reality is 1.72
+  15+ yrs:
+    Predicted Multiplier: 1.25
+    Actual Avg Salary: £81000
+    Observed Uplift (vs 3-5yrs): 1.93x
+    -> DISCREPANCY: Model expects 1.25, Reality is 1.93
+
+[Qualification Analysis]
+  Not yet:
+    Predicted Multiplier: 1
+    Actual Avg Salary: £56040
+    Observed Uplift (vs 'Not yet'): 1.00x
+  Cert CILA:
+    Predicted Multiplier: 1.02
+    Actual Avg Salary: £47344
+    Observed Uplift (vs 'Not yet'): 0.84x
+    -> DISCREPANCY: Model expects 1.02, Reality is 0.84
+  Dip CILA:
+    Predicted Multiplier: 1.05
+    Actual Avg Salary: £57567
+    Observed Uplift (vs 'Not yet'): 1.03x
+  Adv Dip CILA:
+    Predicted Multiplier: 1.1
+    Actual Avg Salary: £56000
+    Observed Uplift (vs 'Not yet'): 1.00x
+    -> DISCREPANCY: Model expects 1.1, Reality is 1.00
+  ACILA:
+    Predicted Multiplier: 1.2
+    Actual Avg Salary: £73075
+    Observed Uplift (vs 'Not yet'): 1.30x
+    -> DISCREPANCY: Model expects 1.2, Reality is 1.30
+  FCILA:
+    Predicted Multiplier: 1.25
+    Actual Avg Salary: £89000
+    Observed Uplift (vs 'Not yet'): 1.59x
+    -> DISCREPANCY: Model expects 1.25, Reality is 1.59

@@ -4,6 +4,7 @@ import bodyParser from 'body-parser';
 import { initializeDb, getDb } from './db.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,9 +48,9 @@ async function generateBenchmarks(db, profile, userTotal) {
         // Loss Adjuster Logic (Default)
         ranges = {
             'Domestic Property': { min: 28000, max: 40000 },
-            'Commercial Property': { min: 32000, max: 55000 },
-            'Major Loss (Property)': { min: 55000, max: 90000 },
-            'HNW / Private Clients': { min: 40000, max: 70000 },
+            'Commercial Property': { min: 28000, max: 50000 },
+            'Major Loss (Property)': { min: 45000, max: 75000 },
+            'HNW / Private Clients': { min: 35000, max: 60000 },
             'Liability / Casualty': { min: 35000, max: 60000 },
             'Energy': { min: 55000, max: 120000 },
             'Engineering / Construction': { min: 50000, max: 90000 },
@@ -102,7 +103,9 @@ async function generateBenchmarks(db, profile, userTotal) {
         'Forensic Accounting / Business Interruption',
         'HNW / Private Clients',
         'Engineering / Construction',
-        'Financial Lines'
+        'Financial Lines',
+        'Commercial Property',
+        'Domestic Property'
     ];
 
     // If niche, full weight at 10. If standard, full weight at 50.
@@ -130,25 +133,24 @@ async function generateBenchmarks(db, profile, userTotal) {
         adjustment = regionalAdj.southeast;
     }
 
-    // Experience Multipliers
-    // Experience Multipliers
+    // Experience Multipliers (Tuned to Dec 2025 Live Data)
     const expMultipliers = {
         '0–2 yrs': 0.90,
-        '3–5 yrs': 1.0,
-        '6–9 yrs': 1.10,
-        '10–14 yrs': 1.15,
-        '15+ yrs': 1.25,
+        '3–5 yrs': 1.0,  // Baseline
+        '6–9 yrs': 1.25, // Uplifted from 1.10
+        '10–14 yrs': 1.45, // Uplifted from 1.15
+        '15+ yrs': 1.60, // Uplifted from 1.25
     };
     const expMult = expMultipliers[profile.experience] || 1.0;
 
     // Qualification Multipliers (Cumulative uplifts based on 2025 Market Data)
     const qualMultipliers = {
         'Not yet': 1.0,
-        'Cert CILA': 1.02,
-        'Dip CILA': 1.05,
-        'Adv Dip CILA': 1.10,
-        'ACILA': 1.20,
-        'FCILA': 1.25
+        'Cert CILA': 1.05,
+        'Dip CILA': 1.10,
+        'Adv Dip CILA': 1.15,
+        'ACILA': 1.25, // Uplifted from 1.20
+        'FCILA': 1.40  // Uplifted from 1.25
     };
     const qualMult = qualMultipliers[profile.qualification] || 1.0;
 
@@ -243,6 +245,21 @@ async function generateBenchmarks(db, profile, userTotal) {
                 return regMap[reg] ? Math.round(regMap[reg]) : null;
             });
 
+            // Qualification Trend
+            const qualResult = await db.execute({
+                sql: `SELECT qualification, AVG(baseSalary) as avgBase FROM submissions WHERE discipline = ? GROUP BY qualification`,
+                args: [profile.discipline]
+            });
+
+            const qualMap = {};
+            qualResult.rows.forEach(r => qualMap[r.qualification] = r.avgBase);
+
+            // Define order based on qualMultipliers keys
+            const qualKeys = Object.keys(qualMultipliers);
+            qualificationTrend = qualKeys.map(q => {
+                return qualMap[q] ? Math.round(qualMap[q]) : null;
+            });
+
         } catch (err) {
             console.error("Error fetching chart data:", err);
         }
@@ -265,6 +282,42 @@ app.post('/api/submit', async (req, res) => {
     try {
         const db = await getDb();
         const data = req.body;
+        const ip = req.ip || req.connection.remoteAddress;
+
+        // 1. Rate Limiting (1 submission per hour per IP)
+        // Simple in-memory store. For production, Redis is better, but this works for single instance.
+        if (!global.rateLimitMap) global.rateLimitMap = new Map();
+
+        const lastSubmission = global.rateLimitMap.get(ip);
+        const ONE_HOUR = 60 * 60 * 1000;
+
+        // Allow localhost to bypass for testing/development
+        const isLocalhost = ip === '::1' || ip === '127.0.0.1';
+
+        if (lastSubmission && (Date.now() - lastSubmission) < ONE_HOUR && !isLocalhost) {
+            console.log(`[BLOCKED] Rate Limit hit for IP: ${ip}`);
+            return res.status(429).json({ error: "You can only submit one salary entry per hour." });
+        }
+
+        // 2. Bonus Sanity Check
+        if (Number(data.bonus) > Number(data.baseSalary)) {
+            console.log(`[REJECTED] Bonus (£${data.bonus}) > Base (£${data.baseSalary})`);
+            return res.status(400).json({ error: "Bonus cannot exceed Base Salary (Sanity Check)." });
+        }
+
+        // Update Rate Limit Timestamp
+        global.rateLimitMap.set(ip, Date.now());
+
+        // Safety Rails: Outlier Protection
+        const MIN_SALARY = 20000;
+        const MAX_SALARY = 230000;
+
+        if (data.baseSalary < MIN_SALARY || data.baseSalary > MAX_SALARY) {
+            console.log(`[REJECTED] Salary £${data.baseSalary} out of bounds.`);
+            return res.status(400).json({
+                error: `Salary must be between £${MIN_SALARY.toLocaleString()} and £${MAX_SALARY.toLocaleString()}`
+            });
+        }
 
         const totalPackage = calculateTotalPackage(
             data.baseSalary,
@@ -291,6 +344,10 @@ app.post('/api/submit', async (req, res) => {
 
         // Pass db to generateBenchmarks
         const benchmarks = await generateBenchmarks(db, data, totalPackage);
+
+        // Trigger Backup
+        performBackup(db);
+
         res.json(benchmarks);
     } catch (error) {
         console.error('Error submitting data:', error);
@@ -331,18 +388,34 @@ app.get('/api/debug/view', async (req, res) => {
     }
 });
 
-// Temporary Debug Route to Purge Data
-app.get('/api/debug/purge', async (req, res) => {
+
+// Auto-Backup Function
+// Auto-Backup Function
+const BACKUP_DIR = path.join(__dirname, '../backups');
+
+if (!fs.existsSync(BACKUP_DIR)) {
+    fs.mkdirSync(BACKUP_DIR);
+}
+
+async function performBackup(db) {
     try {
-        const db = await getDb();
-        await db.execute('DELETE FROM submissions');
-        console.log('[DEBUG] Data purged via API');
-        res.json({ message: 'All data purged successfully' });
-    } catch (error) {
-        console.error('Error purging data:', error);
-        res.status(500).json({ error: 'Failed to purge data' });
+        const result = await db.execute('SELECT * FROM submissions');
+        const backupPath = path.join(BACKUP_DIR, 'latest_backup.json');
+
+        // Also keep a timestamped one for history (optional, maybe overkill for now? 
+        // Let's just keep 'latest' and a daily one if needed. 
+        // For now, robust 'latest' is better than nothing).
+
+        fs.writeFileSync(backupPath, JSON.stringify({
+            timestamp: new Date().toISOString(),
+            count: result.rows.length,
+            data: result.rows
+        }, null, 2));
+        console.log(`[BACKUP] Saved ${result.rows.length} records to ${backupPath}`);
+    } catch (err) {
+        console.error("[BACKUP] Failed:", err);
     }
-});
+}
 
 // Serve static files from the React app
 app.use(express.static(path.join(__dirname, '../dist')));
@@ -350,7 +423,12 @@ app.use(express.static(path.join(__dirname, '../dist')));
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
 app.get(/.*/, (req, res) => {
-    res.sendFile(path.join(__dirname, '../dist/index.html'));
+    const indexPath = path.join(__dirname, '../dist/index.html');
+    if (fs.existsSync(indexPath)) {
+        res.send(fs.readFileSync(indexPath, 'utf8'));
+    } else {
+        res.status(404).send('Not Found: Client build not missing');
+    }
 });
 
 initializeDb().then(() => {

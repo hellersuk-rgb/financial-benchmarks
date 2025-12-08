@@ -1,0 +1,73 @@
+--- DATA ANALYSIS (N=136) ---
+
+Total Submissions: 136
+
+--- Discipline Maturity ---
+[Commercial Property]
+  Count: 36 (FULLY LIVE)
+  Avg Salary: £47939
+  Threshold: 10
+
+[Major Loss (Property)]
+  Count: 32 (FULLY LIVE)
+  Avg Salary: £75413
+  Threshold: 10
+
+[Domestic Property]
+  Count: 21 (FULLY LIVE)
+  Avg Salary: £39438
+  Threshold: 10
+
+[Liability / Casualty]
+  Count: 14 (20% Hybrid)
+  Avg Salary: £56179
+  Threshold: 50
+
+[HNW / Private Clients]
+  Count: 10 (FULLY LIVE)
+  Avg Salary: £53830
+  Threshold: 10
+
+[Engineering / Construction]
+  Count: 6 (20% Hybrid)
+  Avg Salary: £66716750
+  Threshold: 10
+
+[Energy]
+  Count: 5 (0% Hybrid)
+  Avg Salary: £92300
+  Threshold: 10
+
+[Subsidence]
+  Count: 4 (0% Hybrid)
+  Avg Salary: £106625
+  Threshold: 50
+
+[Building Surveying]
+  Count: 4 (0% Hybrid)
+  Avg Salary: £73000
+  Threshold: 50
+
+[Forensic Accounting / Business Interruption]
+  Count: 3 (0% Hybrid)
+  Avg Salary: £103333
+  Threshold: 10
+
+[Financial Lines]
+  Count: 1 (0% Hybrid)
+  Avg Salary: £1
+  Threshold: 10
+
+--- Experience Multiplier Check ---
+0–2 yrs: 1.00x (n=13)
+10–14 yrs: 1.22x (n=18)
+15+ yrs: 1.87x (n=42)
+3–5 yrs: 1.16x (n=38)
+6–9 yrs: 1.25x (n=25)
+
+--- Top 5 Earners ---
+£400000000 - Engineering / Construction (15+ yrs)
+£280000 - Subsidence (15+ yrs)
+£150000 - Energy (15+ yrs)
+£150000 - Forensic Accounting / Business Interruption (15+ yrs)
+£150000 - Major Loss (Property) (10–14 yrs)

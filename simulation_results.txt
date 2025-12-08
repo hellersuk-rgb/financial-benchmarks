@@ -1,0 +1,110 @@
+--- Benchmark Simulation (Result vs Reality) ---
+
+User #18: Claims Handler / Domestic Property / 0–2 yrs / Cert CILA
+  Actual Salary: £30000
+  Model (Seeded) Predict: £27405
+  Gap: £-2595 (-8.6%)
+
+User #19: Loss Adjuster / Major Loss (Property) / 15+ yrs / ACILA
+  Actual Salary: £68000
+  Model (Seeded) Predict: £114000
+  Gap: +£46000 (67.6%)
+  -> LARGE GAP (Model Too High)
+
+User #20: Loss Adjuster / Domestic Property / 3–5 yrs / Not yet
+  Actual Salary: £30000
+  Model (Seeded) Predict: £32800
+  Gap: +£2800 (9.3%)
+
+User #21: Loss Adjuster / Engineering / Construction / 6–9 yrs / Cert CILA
+  Actual Salary: £65000
+  Model (Seeded) Predict: £80063
+  Gap: +£15063 (23.2%)
+  -> LARGE GAP (Model Too High)
+
+User #22: Loss Adjuster / Energy / 15+ yrs / Not yet
+  Actual Salary: £150000
+  Model (Seeded) Predict: £138400
+  Gap: £-11600 (-7.7%)
+
+User #23: Loss Adjuster / Forensic Accounting / Business Interruption / 15+ yrs / Not yet
+  Actual Salary: £150000
+  Model (Seeded) Predict: £114400
+  Gap: £-35600 (-23.7%)
+  -> LARGE GAP (Model Too Low)
+
+User #24: Loss Adjuster / Commercial Property / 6–9 yrs / Cert CILA
+  Actual Salary: £50000
+  Model (Seeded) Predict: £41738
+  Gap: £-8262 (-16.5%)
+
+User #25: Loss Adjuster / Major Loss (Property) / 6–9 yrs / Dip CILA
+  Actual Salary: £45000
+  Model (Seeded) Predict: £78375
+  Gap: +£33375 (74.2%)
+  -> LARGE GAP (Model Too High)
+
+User #26: Loss Adjuster / Commercial Property / 3–5 yrs / Dip CILA
+  Actual Salary: £33000
+  Model (Seeded) Predict: £40480
+  Gap: +£7480 (22.7%)
+  -> LARGE GAP (Model Too High)
+
+User #27: Loss Adjuster / Major Loss (Property) / 10–14 yrs / FCILA
+  Actual Salary: £100000
+  Model (Seeded) Predict: £105560
+  Gap: +£5560 (5.6%)
+
+User #28: Loss Adjuster / Commercial Property / 3–5 yrs / Not yet
+  Actual Salary: £48000
+  Model (Seeded) Predict: £39300
+  Gap: £-8700 (-18.1%)
+
+User #29: Loss Adjuster / Domestic Property / 3–5 yrs / Cert CILA
+  Actual Salary: £43000
+  Model (Seeded) Predict: £34440
+  Gap: £-8560 (-19.9%)
+
+User #30: Loss Adjuster / Commercial Property / 6–9 yrs / Not yet
+  Actual Salary: £55000
+  Model (Seeded) Predict: £46000
+  Gap: £-9000 (-16.4%)
+
+User #31: Loss Adjuster / Major Loss (Property) / 15+ yrs / ACILA
+  Actual Salary: £67000
+  Model (Seeded) Predict: £114000
+  Gap: +£47000 (70.1%)
+  -> LARGE GAP (Model Too High)
+
+User #32: Loss Adjuster / HNW / Private Clients / 0–2 yrs / Not yet
+  Actual Salary: £34000
+  Model (Seeded) Predict: £40500
+  Gap: +£6500 (19.1%)
+
+User #33: Loss Adjuster / Commercial Property / 3–5 yrs / Not yet
+  Actual Salary: £35000
+  Model (Seeded) Predict: £31800
+  Gap: £-3200 (-9.1%)
+
+User #34: Loss Adjuster / Energy / 6–9 yrs / Cert CILA
+  Actual Salary: £100000
+  Model (Seeded) Predict: £113531
+  Gap: +£13531 (13.5%)
+
+User #35: Loss Adjuster / HNW / Private Clients / 3–5 yrs / Cert CILA
+  Actual Salary: £68000
+  Model (Seeded) Predict: £47250
+  Gap: £-20750 (-30.5%)
+  -> LARGE GAP (Model Too Low)
+
+User #36: Loss Adjuster / Major Loss (Property) / 10–14 yrs / ACILA
+  Actual Salary: £75000
+  Model (Seeded) Predict: £103313
+  Gap: +£28313 (37.8%)
+  -> LARGE GAP (Model Too High)
+
+User #37: Claims Handler / Financial Lines / 3–5 yrs / Cert CILA
+  Actual Salary: £1
+  Model (Seeded) Predict: £55650
+  Gap: +£55649 (5564900.0%)
+  -> LARGE GAP (Model Too High)
