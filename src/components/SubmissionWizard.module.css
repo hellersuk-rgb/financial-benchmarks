@@ -192,6 +192,8 @@
     font-weight: 700;
     color: #0f172a;
     transition: all 0.2s;
+    box-sizing: border-box;
+    /* Explicitly ensure border-box */
 }
 
 .moneyInput:focus {
