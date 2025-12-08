@@ -1,6 +1,6 @@
 {
-  "timestamp": "2025-12-08T09:48:58.369Z",
-  "count": 139,
+  "timestamp": "2025-12-08T10:54:43.486Z",
+  "count": 141,
   "data": [
     {
       "id": 18,
@@ -49,18 +49,6 @@
       "bonus": 16000,
       "totalPackage": 81000,
       "createdAt": "2025-12-05 13:26:38"
-    },
-    {
-      "id": 22,
-      "jobTitle": "Loss Adjuster",
-      "discipline": "Energy",
-      "region": "London",
-      "experience": "15+ yrs",
-      "qualification": "Not yet",
-      "baseSalary": 150000,
-      "bonus": 200000,
-      "totalPackage": 350000,
-      "createdAt": "2025-12-05 13:28:22"
     },
     {
       "id": 23,
@@ -229,18 +217,6 @@
       "bonus": 20000,
       "totalPackage": 95000,
       "createdAt": "2025-12-05 13:47:45"
-    },
-    {
-      "id": 37,
-      "jobTitle": "Claims Handler",
-      "discipline": "Financial Lines",
-      "region": "Scotland",
-      "experience": "3–5 yrs",
-      "qualification": "Cert CILA",
-      "baseSalary": 1,
-      "bonus": 0,
-      "totalPackage": 1,
-      "createdAt": "2025-12-05 13:48:28"
     },
     {
       "id": 38,
@@ -1023,18 +999,6 @@
       "createdAt": "2025-12-06 15:33:54"
     },
     {
-      "id": 185,
-      "jobTitle": "Loss Adjuster",
-      "discipline": "Building Surveying",
-      "region": "Remote UK",
-      "experience": "15+ yrs",
-      "qualification": "Not yet",
-      "baseSalary": 150000,
-      "bonus": 15000,
-      "totalPackage": 165000,
-      "createdAt": "2025-12-06 15:47:21"
-    },
-    {
       "id": 186,
       "jobTitle": "Claims Handler",
       "discipline": "Domestic Property",
@@ -1177,18 +1141,6 @@
       "bonus": 10000,
       "totalPackage": 82000,
       "createdAt": "2025-12-06 21:17:23"
-    },
-    {
-      "id": 198,
-      "jobTitle": "Loss Adjuster",
-      "discipline": "Subsidence",
-      "region": "Remote UK",
-      "experience": "15+ yrs",
-      "qualification": "FCILA",
-      "baseSalary": 280000,
-      "bonus": 50000,
-      "totalPackage": 330000,
-      "createdAt": "2025-12-06 22:37:36"
     },
     {
       "id": 199,
@@ -1431,18 +1383,6 @@
       "createdAt": "2025-12-07 16:05:11"
     },
     {
-      "id": 220,
-      "jobTitle": "Loss Adjuster",
-      "discipline": "Major Loss (Property)",
-      "region": "London",
-      "experience": "6–9 yrs",
-      "qualification": "ACILA",
-      "baseSalary": 70000,
-      "bonus": 56000,
-      "totalPackage": 126000,
-      "createdAt": "2025-12-07 16:06:02"
-    },
-    {
       "id": 221,
       "jobTitle": "Loss Adjuster",
       "discipline": "Domestic Property",
@@ -1611,18 +1551,6 @@
       "createdAt": "2025-12-08 08:12:57"
     },
     {
-      "id": 235,
-      "jobTitle": "Loss Adjuster",
-      "discipline": "Major Loss (Property)",
-      "region": "North West",
-      "experience": "15+ yrs",
-      "qualification": "FCILA",
-      "baseSalary": 150000,
-      "bonus": 25000,
-      "totalPackage": 175000,
-      "createdAt": "2025-12-08 09:37:00"
-    },
-    {
       "id": 236,
       "jobTitle": "Loss Adjuster",
       "discipline": "Commercial Property",
@@ -1669,6 +1597,102 @@
       "bonus": 0,
       "totalPackage": 50000,
       "createdAt": "2025-12-08 09:48:57"
+    },
+    {
+      "id": 240,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Commercial Property",
+      "region": "South East",
+      "experience": "6–9 yrs",
+      "qualification": "Not yet",
+      "baseSalary": 50000,
+      "bonus": 0,
+      "totalPackage": 50000,
+      "createdAt": "2025-12-08 09:49:50"
+    },
+    {
+      "id": 241,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Energy",
+      "region": "London",
+      "experience": "6–9 yrs",
+      "qualification": "Cert CILA",
+      "baseSalary": 100000,
+      "bonus": 45000,
+      "totalPackage": 145000,
+      "createdAt": "2025-12-08 10:06:58"
+    },
+    {
+      "id": 242,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Liability / Casualty",
+      "region": "North East",
+      "experience": "10–14 yrs",
+      "qualification": "Not yet",
+      "baseSalary": 55000,
+      "bonus": 1000,
+      "totalPackage": 56000,
+      "createdAt": "2025-12-08 10:30:37"
+    },
+    {
+      "id": 243,
+      "jobTitle": "Claims Handler",
+      "discipline": "Commercial Property",
+      "region": "North West",
+      "experience": "3–5 yrs",
+      "qualification": "Cert CILA",
+      "baseSalary": 33000,
+      "bonus": 0,
+      "totalPackage": 33000,
+      "createdAt": "2025-12-08 10:44:58"
+    },
+    {
+      "id": 244,
+      "jobTitle": "Claims Handler",
+      "discipline": "Domestic Property",
+      "region": "South West",
+      "experience": "3–5 yrs",
+      "qualification": "Not yet",
+      "baseSalary": 28000,
+      "bonus": 0,
+      "totalPackage": 28000,
+      "createdAt": "2025-12-08 10:46:25"
+    },
+    {
+      "id": 245,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Commercial Property",
+      "region": "Midlands",
+      "experience": "15+ yrs",
+      "qualification": "Not yet",
+      "baseSalary": 50000,
+      "bonus": 5000,
+      "totalPackage": 55000,
+      "createdAt": "2025-12-08 10:49:57"
+    },
+    {
+      "id": 246,
+      "jobTitle": "Claims Handler",
+      "discipline": "Domestic Property",
+      "region": "South West",
+      "experience": "10–14 yrs",
+      "qualification": "Not yet",
+      "baseSalary": 28000,
+      "bonus": 0,
+      "totalPackage": 28000,
+      "createdAt": "2025-12-08 10:52:57"
+    },
+    {
+      "id": 247,
+      "jobTitle": "Claims Handler",
+      "discipline": "Domestic Property",
+      "region": "South West",
+      "experience": "10–14 yrs",
+      "qualification": "Not yet",
+      "baseSalary": 28000,
+      "bonus": 0,
+      "totalPackage": 28000,
+      "createdAt": "2025-12-08 10:54:43"
     }
   ]
 }

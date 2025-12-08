@@ -78,8 +78,8 @@ async function generateBenchmarks(db, profile, userTotal) {
 
     try {
         const result = await db.execute({
-            sql: `SELECT AVG(baseSalary) as avgBase, COUNT(*) as count FROM submissions WHERE discipline = ? AND baseSalary <= ?`,
-            args: [profile.discipline, outlierCutoff]
+            sql: `SELECT AVG(baseSalary) as avgBase, COUNT(*) as count FROM submissions WHERE discipline = ? AND jobTitle = ? AND baseSalary <= ?`,
+            args: [profile.discipline, profile.jobTitle, outlierCutoff]
         });
 
         if (result.rows && result.rows.length > 0 && result.rows[0].count > 0) {
@@ -134,13 +134,29 @@ async function generateBenchmarks(db, profile, userTotal) {
     }
 
     // Experience Multipliers (Tuned to Dec 2025 Live Data)
-    const expMultipliers = {
-        '0–2 yrs': 0.90,
-        '3–5 yrs': 1.0,  // Baseline
-        '6–9 yrs': 1.25, // Uplifted from 1.10
-        '10–14 yrs': 1.45, // Uplifted from 1.15
-        '15+ yrs': 1.60, // Uplifted from 1.25
-    };
+    // Experience Multipliers (Differentiated by Role)
+    let expMultipliers = {};
+
+    if (profile.jobTitle === 'Claims Handler') {
+        // Flatter curve for Handlers
+        expMultipliers = {
+            '0–2 yrs': 0.95,
+            '3–5 yrs': 1.0,
+            '6–9 yrs': 1.15,
+            '10–14 yrs': 1.25,
+            '15+ yrs': 1.35
+        };
+    } else {
+        // Steeper curve for Adjusters
+        expMultipliers = {
+            '0–2 yrs': 0.90,
+            '3–5 yrs': 1.0,
+            '6–9 yrs': 1.25,
+            '10–14 yrs': 1.45,
+            '15+ yrs': 1.60,
+        };
+    }
+
     const expMult = expMultipliers[profile.experience] || 1.0;
 
     // Qualification Multipliers (Cumulative uplifts based on 2025 Market Data)
