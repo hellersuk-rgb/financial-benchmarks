@@ -166,21 +166,21 @@ async function generateBenchmarks(db, profile, userTotal) {
         // Handlers get minimal uplift for high-level adjuster exams
         qualMultipliers = {
             'Not yet': 1.0,
-            'Cert CILA': 1.05,
-            'Dip CILA': 1.08,
-            'Adv Dip CILA': 1.10,
-            'ACILA': 1.15,
-            'FCILA': 1.20
+            'Cert CILA': 1.02,
+            'Dip CILA': 1.04,
+            'Adv Dip CILA': 1.06,
+            'ACILA': 1.10,
+            'FCILA': 1.15
         };
     } else {
-        // Adjusters get significant market value from Chartership
+        // Adjusters get significant market value from Chartership - Tuned Down (Dec 8)
         qualMultipliers = {
             'Not yet': 1.0,
-            'Cert CILA': 1.05,
-            'Dip CILA': 1.10,
-            'Adv Dip CILA': 1.15,
-            'ACILA': 1.25,
-            'FCILA': 1.40
+            'Cert CILA': 1.03,
+            'Dip CILA': 1.06,
+            'Adv Dip CILA': 1.10,
+            'ACILA': 1.18,
+            'FCILA': 1.25
         };
     }
     const qualMult = qualMultipliers[profile.qualification] || 1.0;
