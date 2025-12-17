@@ -73,8 +73,14 @@ async function generateBenchmarks(db, profile, userTotal) {
     let liveMedian = seededMedian; // Default to seeded
     let submissionCount = 0;
 
-    // Outlier Protection: Ignore submissions > 1.5x the top of the seeded range
-    const outlierCutoff = range.max * 1.5;
+    // Outlier Protection: Tiered Logic based on Experience
+    // Juniors (0-5 yrs) -> Strict (1.5x)
+    // Seniors (10+ yrs) -> Relaxed (2.5x) to allow Directors/Partners
+    let safetyMult = 1.5;
+    if (['10–14 yrs', '15+ yrs'].includes(profile.experience)) {
+        safetyMult = 2.5;
+    }
+    const outlierCutoff = range.max * safetyMult;
 
     try {
         const result = await db.execute({
@@ -396,6 +402,7 @@ app.get('/api/debug/view', async (req, res) => {
     try {
         const { sort = 'date', order = 'desc' } = req.query;
         console.log(`[DEBUG] /api/debug/view Params: sort=${sort}, order=${order}`);
+        res.set('Cache-Control', 'no-store');
 
         const db = await getDb();
 

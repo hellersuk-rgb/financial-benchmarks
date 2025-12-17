@@ -36,7 +36,7 @@ export default function DebugPage() {
         if (!data) setLoading(true);
         try {
             // Server-Side Sorting: Pass params to API
-            const res = await fetch(`/api/debug/view?sort=${sortKey}&order=${sortOrder}`);
+            const res = await fetch(`/api/debug/view?sort=${sortKey}&order=${sortOrder}&t=${Date.now()}`);
             if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
             const json = await res.json();
             setData(json);
