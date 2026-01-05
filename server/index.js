@@ -125,13 +125,29 @@ async function generateBenchmarks(db, profile, userTotal) {
     let finalHybridRatio;
     const SEGMENT_THRESHOLD = 3;
     try {
+        // Fetch full rows to calculate "Actual vs Expected" ratio (normalizing each row's qualification)
         const segResult = await db.execute({
-            sql: `SELECT AVG(baseSalary) as avgBase, COUNT(*) as count FROM submissions WHERE discipline = ? AND jobTitle = ? AND experience = ? AND baseSalary <= ?`,
+            sql: `SELECT baseSalary, qualification FROM submissions WHERE discipline = ? AND jobTitle = ? AND experience = ? AND baseSalary <= ?`,
             args: [profile.discipline, profile.jobTitle, profile.experience, outlierCutoff]
         });
-        const segCount = segResult.rows && segResult.rows[0] ? segResult.rows[0].count : 0;
+
+        const rows = segResult.rows || [];
+        const segCount = rows.length;
+
         if (segCount >= SEGMENT_THRESHOLD) {
-            const segRatio = segResult.rows[0].avgBase / (seededMedian * expMult);
+            let totalActual = 0;
+            let totalExpected = 0;
+
+            rows.forEach(row => {
+                totalActual += row.baseSalary;
+                // Calculate expected value for this specific row based on its qualification
+                const rowQualMult = qualMultipliers[row.qualification] || 1.0;
+                // Expected = Standard Base for this Experience Level * Qualification Multiplier
+                totalExpected += (seededMedian * expMult * rowQualMult);
+            });
+
+            // Ratio is Total Actual / Total 'Book Price'
+            const segRatio = totalExpected > 0 ? (totalActual / totalExpected) : 1.0;
 
             // Global Dynamic Weighting: As N increases, trust segment more and global discipline ratio less
             let segmentWeight = 0.7; // Default for N=1-4
@@ -139,7 +155,7 @@ async function generateBenchmarks(db, profile, userTotal) {
             else if (segCount >= 5) segmentWeight = 0.9; // (Accuracy pivot)
 
             finalHybridRatio = (segRatio * segmentWeight) + (globalRatio * (1.0 - segmentWeight));
-            console.log(`[HYBRID] Segmented Scaling (N=${segCount}, weight=${segmentWeight}): ${finalHybridRatio.toFixed(2)}`);
+            // console.log(`[HYBRID] Segmented Scaling (N=${segCount}, weight=${segmentWeight}): ${finalHybridRatio.toFixed(2)}`);
         } else {
             // Fall back to global discipline shift
             finalHybridRatio = 1.0 + ((globalRatio - 1.0) * globalWeight);
@@ -153,24 +169,27 @@ async function generateBenchmarks(db, profile, userTotal) {
     const rangeLow = Math.round(typicalBase * 0.85);
     const rangeHigh = Math.round(typicalBase * 1.15);
 
-    // 4. Charts/Trends
-    let experienceTrend = null, regionComparison = null, qualificationTrend = null;
-    const CHART_THRESHOLD = 3;
-    if (submissionCount >= CHART_THRESHOLD) {
-        try {
-            const expResult = await db.execute({ sql: `SELECT experience, AVG(baseSalary) as avgBase FROM submissions WHERE discipline = ? GROUP BY experience`, args: [profile.discipline] });
-            const expMap = {}; expResult.rows.forEach(r => expMap[r.experience] = r.avgBase);
-            experienceTrend = Object.keys(expMultipliers).map(exp => expMap[exp] ? Math.round(expMap[exp]) : null);
+    // 4. Charts/Trends (Profile-Normalized Projections)
+    // We isolate the "market factor" from the user's specific multipliers to project other scenarios cleanly.
+    const baseMarketValue = (seededMedian + adjustment) * finalHybridRatio;
 
-            const regResult = await db.execute({ sql: `SELECT region, AVG(baseSalary) as avgBase FROM submissions WHERE discipline = ? GROUP BY region`, args: [profile.discipline] });
-            const regMap = {}; regResult.rows.forEach(r => regMap[r.region] = r.avgBase);
-            regionComparison = ['London', 'South East', 'South West', 'Midlands', 'North West', 'North East', 'Scotland', 'Wales', 'Northern Ireland', 'Remote UK'].map(reg => regMap[reg] ? Math.round(regMap[reg]) : null);
+    // Projection 1: Experience Curve (Using user's current qualification & region)
+    experienceTrend = Object.values(expMultipliers).map(m => Math.round(baseMarketValue * m * qualMult));
 
-            const qualResult = await db.execute({ sql: `SELECT qualification, AVG(baseSalary) as avgBase FROM submissions WHERE discipline = ? GROUP BY qualification`, args: [profile.discipline] });
-            const qualMap = {}; qualResult.rows.forEach(r => qualMap[r.qualification] = r.avgBase);
-            qualificationTrend = Object.keys(qualMultipliers).map(q => qualMap[q] ? Math.round(qualMap[q]) : null);
-        } catch (err) { console.error("Chart data error:", err); }
-    }
+    // Projection 2: CILA Qualification Impact (Using user's current experience & region)
+    qualificationTrend = Object.values(qualMultipliers).map(m => Math.round(baseMarketValue * m * expMult));
+
+
+    // Projection 3: Regional Comparison (Projected for user's Role & Experience)
+    const regionalAdjMap = {
+        'London': 5500, 'South East': 2500, 'South West': 0, 'Midlands': -1000,
+        'North West': -1500, 'North East': -2000, 'Scotland': -5000, 'Wales': -2500,
+        'Northern Ireland': -3000, 'Remote UK': 0
+    };
+    regionComparison = Object.keys(regionalAdjMap).map(reg => {
+        const regAdj = regionalAdjMap[reg] || 0;
+        return Math.round((seededMedian + regAdj) * expMult * qualMult * finalHybridRatio);
+    });
 
     return {
         median: typicalBase,
