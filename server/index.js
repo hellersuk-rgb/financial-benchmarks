@@ -5,12 +5,28 @@ import { initializeDb, getDb } from './db.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
+import crypto from 'crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = 3001;
+
+const VALID_DISCIPLINES = [
+    'Domestic Property',
+    'Commercial Property',
+    'Major Loss',
+    'HNW / Private Clients',
+    'Liability / Casualty',
+    'Energy',
+    'Engineering / Construction',
+    'Financial Lines',
+    'Subsidence',
+    'TPA / Desk',
+    'Forensic Accounting / Business Interruption',
+    'Building Surveying'
+];
 
 app.use(cors());
 app.use(bodyParser.json());
@@ -40,8 +56,7 @@ async function generateBenchmarks(db, profile, userTotal) {
             'Financial Lines': { min: 40000, max: 75000 },
             'Subsidence': { min: 26000, max: 35000 },
             'Forensic Accounting / Business Interruption': { min: 50000, max: 90000 },
-            'Building Surveying': { min: 28000, max: 40000 },
-            'Other': { min: 25000, max: 40000 }
+            'Building Surveying': { min: 28000, max: 40000 }
         };
         regionalAdj = { scotland: -1000, london: 3000, southeast: 1500 };
     } else {
@@ -57,13 +72,15 @@ async function generateBenchmarks(db, profile, userTotal) {
             'Financial Lines': { min: 50000, max: 90000 },
             'Subsidence': { min: 45000, max: 60000 },
             'Forensic Accounting / Business Interruption': { min: 50000, max: 90000 },
-            'Building Surveying': { min: 50000, max: 80000 },
-            'Other': { min: 30000, max: 60000 }
+            'Building Surveying': { min: 50000, max: 80000 }
         };
         regionalAdj = { scotland: -5000, london: 5500, southeast: 2500 };
     }
 
-    const range = ranges[profile.discipline] || ranges['Other'];
+    const range = ranges[profile.discipline];
+    if (!range) {
+        throw new Error(`Invalid discipline: ${profile.discipline}`);
+    }
 
     // 1. Calculate Seeded Median (National)
     // Skewed 40% into range
@@ -321,6 +338,15 @@ app.post('/api/submit', async (req, res) => {
         const data = req.body;
         const ip = req.ip || req.connection.remoteAddress;
 
+        // IP Hashing for duplicate prevention
+        const ipHash = crypto.createHash('sha256').update(ip).digest('hex');
+
+        // Discipline Validation
+        if (!VALID_DISCIPLINES.includes(data.discipline)) {
+            console.log(`[REJECTED] Invalid Discipline: ${data.discipline}`);
+            return res.status(400).json({ error: "Invalid discipline selected." });
+        }
+
         // 1. Rate Limiting (1 submission per hour per IP)
         // Simple in-memory store. For production, Redis is better, but this works for single instance.
         if (!global.rateLimitMap) global.rateLimitMap = new Map();
@@ -365,8 +391,8 @@ app.post('/api/submit', async (req, res) => {
         await db.execute({
             sql: `INSERT INTO submissions (
         jobTitle, discipline, region, experience, qualification, 
-        baseSalary, bonus, totalPackage
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        baseSalary, bonus, totalPackage, ipHash
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             args: [
                 data.jobTitle,
                 data.discipline,
@@ -376,6 +402,7 @@ app.post('/api/submit', async (req, res) => {
                 data.baseSalary,
                 data.bonus,
                 totalPackage,
+                ipHash
             ]
         });
 

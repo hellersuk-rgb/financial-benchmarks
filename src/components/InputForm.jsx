@@ -5,7 +5,7 @@ const JOB_TITLES = ['Loss Adjuster', 'Claims Handler'];
 const DISCIPLINES = [
     'Domestic Property',
     'Commercial Property',
-    'Major Loss (Property)',
+    'Major Loss',
     'HNW / Private Clients',
     'Liability / Casualty',
     'Energy',
@@ -49,8 +49,7 @@ export default function InputForm({ onSubmit }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const finalJobTitle =
-            formData.jobTitle === 'Other' ? formData.customJobTitle : formData.jobTitle;
+        const finalJobTitle = formData.jobTitle;
 
         // Basic validation
         if (!finalJobTitle || !formData.discipline || !formData.region || !formData.baseSalary) {

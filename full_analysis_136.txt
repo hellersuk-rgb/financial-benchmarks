@@ -1,73 +1,88 @@
 --- DATA ANALYSIS (N=136) ---
 
-Total Submissions: 136
+Total Submissions: 420
 
 --- Discipline Maturity ---
 [Commercial Property]
-  Count: 36 (FULLY LIVE)
-  Avg Salary: £47939
-  Threshold: 10
-
-[Major Loss (Property)]
-  Count: 32 (FULLY LIVE)
-  Avg Salary: £75413
+  Count: 91 (FULLY LIVE)
+  Avg Salary: £50448
   Threshold: 10
 
 [Domestic Property]
-  Count: 21 (FULLY LIVE)
-  Avg Salary: £39438
+  Count: 76 (FULLY LIVE)
+  Avg Salary: £42344
   Threshold: 10
 
-[Liability / Casualty]
-  Count: 14 (20% Hybrid)
-  Avg Salary: £56179
+[Major Loss]
+  Count: 66 (FULLY LIVE)
+  Avg Salary: £76499
   Threshold: 50
 
+[Liability / Casualty]
+  Count: 45 (89% Hybrid)
+  Avg Salary: £57570
+  Threshold: 50
+
+[Major Loss (Property)]
+  Count: 31 (FULLY LIVE)
+  Avg Salary: £75587
+  Threshold: 10
+
 [HNW / Private Clients]
-  Count: 10 (FULLY LIVE)
-  Avg Salary: £53830
+  Count: 28 (FULLY LIVE)
+  Avg Salary: £60450
   Threshold: 10
 
 [Engineering / Construction]
-  Count: 6 (20% Hybrid)
-  Avg Salary: £66716750
+  Count: 25 (FULLY LIVE)
+  Avg Salary: £69169
   Threshold: 10
 
 [Energy]
-  Count: 5 (0% Hybrid)
-  Avg Salary: £92300
+  Count: 19 (FULLY LIVE)
+  Avg Salary: £82658
   Threshold: 10
 
-[Subsidence]
-  Count: 4 (0% Hybrid)
-  Avg Salary: £106625
+[TPA / Desk]
+  Count: 12 (16% Hybrid)
+  Avg Salary: £30344
   Threshold: 50
 
-[Building Surveying]
-  Count: 4 (0% Hybrid)
-  Avg Salary: £73000
+[Other]
+  Count: 10 (11% Hybrid)
+  Avg Salary: £57800
   Threshold: 50
+
+[Subsidence]
+  Count: 7 (4% Hybrid)
+  Avg Salary: £47286
+  Threshold: 50
+
+[Financial Lines]
+  Count: 4 (0% Hybrid)
+  Avg Salary: £95500
+  Threshold: 10
 
 [Forensic Accounting / Business Interruption]
   Count: 3 (0% Hybrid)
   Avg Salary: £103333
   Threshold: 10
 
-[Financial Lines]
-  Count: 1 (0% Hybrid)
-  Avg Salary: £1
-  Threshold: 10
+[Building Surveying]
+  Count: 3 (0% Hybrid)
+  Avg Salary: £47333
+  Threshold: 50
 
 --- Experience Multiplier Check ---
-0–2 yrs: 1.00x (n=13)
-10–14 yrs: 1.22x (n=18)
-15+ yrs: 1.87x (n=42)
-3–5 yrs: 1.16x (n=38)
-6–9 yrs: 1.25x (n=25)
+0–2 yrs: 1.00x (n=50)
+10–14 yrs: 1.47x (n=54)
+15+ yrs: 1.60x (n=140)
+3–5 yrs: 1.17x (n=101)
+6–9 yrs: 1.35x (n=75)
 
 --- Top 5 Earners ---
-£400000000 - Engineering / Construction (15+ yrs)
-£280000 - Subsidence (15+ yrs)
-£150000 - Energy (15+ yrs)
+£230000 - Financial Lines (15+ yrs)
+£210000 - Engineering / Construction (15+ yrs)
+£175000 - Major Loss (15+ yrs)
+£165000 - Energy (10–14 yrs)
 £150000 - Forensic Accounting / Business Interruption (15+ yrs)
-£150000 - Major Loss (Property) (10–14 yrs)

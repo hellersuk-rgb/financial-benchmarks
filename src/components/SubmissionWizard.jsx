@@ -13,7 +13,7 @@ const JOB_TITLES = ['Loss Adjuster', 'Claims Handler', 'Surveyor', 'Forensic Acc
 const DISCIPLINES = [
     'Domestic Property', 'Commercial Property', 'Major Loss', 'HNW / Private Clients',
     'Liability / Casualty', 'Energy', 'Engineering / Construction', 'Financial Lines',
-    'Subsidence', 'TPA / Desk', 'Other'
+    'Subsidence', 'TPA / Desk', 'Forensic Accounting / Business Interruption', 'Building Surveying'
 ];
 const REGIONS = [
     'London', 'South East', 'South West', 'Midlands', 'North West', 'North East',

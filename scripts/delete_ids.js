@@ -2,7 +2,7 @@ import { initializeDb } from '../server/db.js';
 
 async function deleteSpecificIds() {
     const db = await initializeDb();
-    const ids = [185, 22, 198];
+    const ids = [318];
 
     // 1. View them first (Log what we are deleting)
     console.log("--- Reviewing Records to Delete ---");
