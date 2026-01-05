@@ -174,10 +174,10 @@ async function generateBenchmarks(db, profile, userTotal) {
     const baseMarketValue = (seededMedian + adjustment) * finalHybridRatio;
 
     // Projection 1: Experience Curve (Using user's current qualification & region)
-    experienceTrend = Object.values(expMultipliers).map(m => Math.round(baseMarketValue * m * qualMult));
+    const experienceTrend = Object.values(expMultipliers).map(m => Math.round(baseMarketValue * m * qualMult));
 
     // Projection 2: CILA Qualification Impact (Using user's current experience & region)
-    qualificationTrend = Object.values(qualMultipliers).map(m => Math.round(baseMarketValue * m * expMult));
+    const qualificationTrend = Object.values(qualMultipliers).map(m => Math.round(baseMarketValue * m * expMult));
 
 
     // Projection 3: Regional Comparison (Projected for user's Role & Experience)
@@ -186,7 +186,7 @@ async function generateBenchmarks(db, profile, userTotal) {
         'North West': -1500, 'North East': -2000, 'Scotland': -5000, 'Wales': -2500,
         'Northern Ireland': -3000, 'Remote UK': 0
     };
-    regionComparison = Object.keys(regionalAdjMap).map(reg => {
+    const regionComparison = Object.keys(regionalAdjMap).map(reg => {
         const regAdj = regionalAdjMap[reg] || 0;
         return Math.round((seededMedian + regAdj) * expMult * qualMult * finalHybridRatio);
     });
