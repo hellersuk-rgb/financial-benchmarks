@@ -55,7 +55,13 @@ function calculateBenchmark(discipline, experience, globalStats, segmentStats) {
 
     if (segment.count >= SEGMENT_THRESHOLD) {
         const segRatio = segment.avgBase / (seededMedian * expMult);
-        finalHybridRatio = (segRatio * 0.7) + (globalRatio * 0.3);
+
+        // Dynamic Weighting: As N increases, trust segment more and global discipline ratio less
+        let segmentWeight = 0.7; // Default for N=3-4
+        if (segment.count >= 10) segmentWeight = 1.0;
+        else if (segment.count >= 5) segmentWeight = 0.9;
+
+        finalHybridRatio = (segRatio * segmentWeight) + (globalRatio * (1.0 - segmentWeight));
     } else {
         finalHybridRatio = 1.0 + ((globalRatio - 1.0) * globalWeight);
     }

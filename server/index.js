@@ -31,7 +31,6 @@ const VALID_DISCIPLINES = [
 app.use(cors());
 app.use(bodyParser.json());
 
-// Helper to calculate total package
 function calculateTotalPackage(base, bonusInput) {
     return base + bonusInput;
 }
@@ -130,14 +129,25 @@ async function generateBenchmarks(db, profile, userTotal) {
             sql: `SELECT AVG(baseSalary) as avgBase, COUNT(*) as count FROM submissions WHERE discipline = ? AND jobTitle = ? AND experience = ? AND baseSalary <= ?`,
             args: [profile.discipline, profile.jobTitle, profile.experience, outlierCutoff]
         });
-        if (segResult.rows && segResult.rows[0].count >= SEGMENT_THRESHOLD) {
+        const segCount = segResult.rows && segResult.rows[0] ? segResult.rows[0].count : 0;
+        if (segCount >= SEGMENT_THRESHOLD) {
             const segRatio = segResult.rows[0].avgBase / (seededMedian * expMult);
-            finalHybridRatio = (segRatio * 0.7) + (globalRatio * 0.3);
-            console.log(`[HYBRID] Segmented Scaling for ${profile.discipline}: ${finalHybridRatio.toFixed(2)}`);
+
+            // Global Dynamic Weighting: As N increases, trust segment more and global discipline ratio less
+            let segmentWeight = 0.7; // Default for N=1-4
+            if (segCount >= 10) segmentWeight = 1.0; // "Full Scientific Truth" (Accuracy focus)
+            else if (segCount >= 5) segmentWeight = 0.9; // (Accuracy pivot)
+
+            finalHybridRatio = (segRatio * segmentWeight) + (globalRatio * (1.0 - segmentWeight));
+            console.log(`[HYBRID] Segmented Scaling (N=${segCount}, weight=${segmentWeight}): ${finalHybridRatio.toFixed(2)}`);
         } else {
+            // Fall back to global discipline shift
             finalHybridRatio = 1.0 + ((globalRatio - 1.0) * globalWeight);
         }
-    } catch (err) { finalHybridRatio = 1.0 + ((globalRatio - 1.0) * globalWeight); }
+    } catch (err) {
+        console.error("Segment fetch error:", err);
+        finalHybridRatio = 1.0 + ((globalRatio - 1.0) * globalWeight);
+    }
 
     const typicalBase = Math.round((seededMedian + adjustment) * expMult * qualMult * finalHybridRatio);
     const rangeLow = Math.round(typicalBase * 0.85);
