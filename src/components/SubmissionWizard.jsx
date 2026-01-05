@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Check, Lock, Briefcase, Shield } from 'lucide-react';
+import { ChevronRight, Check, Lock, Briefcase, Shield, AlertCircle } from 'lucide-react';
 import styles from './SubmissionWizard.module.css';
+import { JOB_TITLES, DISCIPLINES, REGIONS, EXPERIENCE_LEVELS, QUALIFICATIONS } from '../constants/marketData';
 
 const STEPS = [
     { id: 1, title: 'Role & Region' },
@@ -9,74 +13,77 @@ const STEPS = [
     { id: 3, title: 'Your Value' }
 ];
 
-const JOB_TITLES = ['Loss Adjuster', 'Claims Handler', 'Surveyor', 'Forensic Accountant'];
-const DISCIPLINES = [
-    'Domestic Property', 'Commercial Property', 'Major Loss', 'HNW / Private Clients',
-    'Liability / Casualty', 'Energy', 'Engineering / Construction', 'Financial Lines',
-    'Subsidence', 'TPA / Desk', 'Forensic Accounting / Business Interruption', 'Building Surveying'
-];
-const REGIONS = [
-    'London', 'South East', 'South West', 'Midlands', 'North West', 'North East',
-    'Scotland', 'Wales', 'Northern Ireland', 'Remote UK'
-];
-const EXPERIENCE_LEVELS = ['0–2 yrs', '3–5 yrs', '6–9 yrs', '10–14 yrs', '15+ yrs'];
-const QUALIFICATIONS = ['None / Trainee', 'Cert CILA', 'Dip CILA', 'Adv Dip CILA', 'ACILA', 'FCILA'];
+const schema = z.object({
+    jobTitle: z.string().min(1, "Select your job title"),
+    discipline: z.string().min(1, "Select your discipline"),
+    region: z.string().min(1, "Select your region"),
+    experience: z.string().min(1, "Select your experience level"),
+    qualification: z.string().min(1, "Select your qualification"),
+    baseSalary: z.coerce.number().min(10000, "Base salary must be at least £10,000").max(500000, "Please verify your base salary"),
+    bonus: z.coerce.number().min(0).default(0)
+});
 
 export default function SubmissionWizard({ onSubmit }) {
     const [step, setStep] = useState(1);
-    const [formData, setFormData] = useState({
-        jobTitle: '',
-        discipline: '',
-        region: '',
-        experience: '',
-        qualification: '',
-        baseSalary: '',
-        bonus: ''
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, isValid },
+        watch,
+        setValue,
+        trigger
+    } = useForm({
+        resolver: zodResolver(schema),
+        mode: 'onChange',
+        defaultValues: {
+            jobTitle: '',
+            discipline: '',
+            region: '',
+            experience: '',
+            qualification: '',
+            baseSalary: '',
+            bonus: '0'
+        }
     });
 
-    const updateField = (field, value) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
-    };
+    const formData = watch();
 
-    const nextStep = () => {
-        if (canProceed()) setStep(prev => Math.min(prev + 1, 3));
+    const nextStep = async () => {
+        let fieldsToValidate = [];
+        if (step === 1) fieldsToValidate = ['jobTitle', 'discipline', 'region'];
+        if (step === 2) fieldsToValidate = ['experience', 'qualification'];
+
+        const result = await trigger(fieldsToValidate);
+        if (result) {
+            setStep(prev => Math.min(prev + 1, 3));
+        }
     };
 
     const prevStep = () => {
         setStep(prev => Math.max(prev - 1, 1));
     };
 
-    const canProceed = () => {
-        if (step === 1) return formData.jobTitle && formData.discipline && formData.region;
-        if (step === 2) return formData.experience && formData.qualification;
-        if (step === 3) return formData.baseSalary; // Bonus optional
-        return false;
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (canProceed()) {
-            onSubmit({
-                ...formData,
-                baseSalary: Number(formData.baseSalary),
-                bonus: Number(formData.bonus) || 0
-            });
-        }
+    const onFormSubmit = (data) => {
+        onSubmit(data);
     };
 
     // Card Selection Helper
-    const SelectCard = ({ label, icon: Icon, selected, onClick }) => (
-        <div
-            className={`${styles.selectCard} ${selected ? styles.selected : ''}`}
-            onClick={onClick}
-        >
-            <div className={styles.cardIcon}>
-                <Icon size={24} />
+    const SelectCard = ({ label, icon: Icon, fieldName }) => {
+        const selected = formData[fieldName] === label;
+        return (
+            <div
+                className={`${styles.selectCard} ${selected ? styles.selected : ''}`}
+                onClick={() => setValue(fieldName, label, { shouldValidate: true })}
+            >
+                <div className={styles.cardIcon}>
+                    <Icon size={24} />
+                </div>
+                <span className={styles.cardLabel}>{label}</span>
+                {selected && <div className={styles.checkBadge}><Check size={12} /></div>}
             </div>
-            <span className={styles.cardLabel}>{label}</span>
-            {selected && <div className={styles.checkBadge}><Check size={12} /></div>}
-        </div>
-    );
+        );
+    };
 
     return (
         <div className={styles.wizardContainer}>
@@ -92,7 +99,7 @@ export default function SubmissionWizard({ onSubmit }) {
                 Step {step} of 3: <span className={styles.stepTitle}>{STEPS[step - 1].title}</span>
             </div>
 
-            <form onSubmit={handleSubmit} className={styles.formArea}>
+            <form onSubmit={handleSubmit(onFormSubmit)} className={styles.formArea}>
                 <AnimatePresence mode="wait">
                     {step === 1 && (
                         <motion.div
@@ -108,39 +115,38 @@ export default function SubmissionWizard({ onSubmit }) {
                                 <SelectCard
                                     label="Loss Adjuster"
                                     icon={Briefcase}
-                                    selected={formData.jobTitle === 'Loss Adjuster'}
-                                    onClick={() => updateField('jobTitle', 'Loss Adjuster')}
+                                    fieldName="jobTitle"
                                 />
                                 <SelectCard
                                     label="Claims Handler"
                                     icon={Shield}
-                                    selected={formData.jobTitle === 'Claims Handler'}
-                                    onClick={() => updateField('jobTitle', 'Claims Handler')}
+                                    fieldName="jobTitle"
                                 />
                             </div>
+                            {errors.jobTitle && <p className={styles.errorMessage}><AlertCircle size={14} /> {errors.jobTitle.message}</p>}
 
                             <div className={styles.inputGroup}>
                                 <label>Discipline</label>
                                 <select
-                                    value={formData.discipline}
-                                    onChange={(e) => updateField('discipline', e.target.value)}
+                                    {...register('discipline')}
                                     className={styles.selectInput}
                                 >
                                     <option value="">Select Discipline...</option>
                                     {DISCIPLINES.map(d => <option key={d} value={d}>{d}</option>)}
                                 </select>
+                                {errors.discipline && <p className={styles.errorMessage}>{errors.discipline.message}</p>}
                             </div>
 
                             <div className={styles.inputGroup}>
                                 <label>Region</label>
                                 <select
-                                    value={formData.region}
-                                    onChange={(e) => updateField('region', e.target.value)}
+                                    {...register('region')}
                                     className={styles.selectInput}
                                 >
                                     <option value="">Select Region...</option>
                                     {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                                 </select>
+                                {errors.region && <p className={styles.errorMessage}>{errors.region.message}</p>}
                             </div>
                         </motion.div>
                     )}
@@ -163,24 +169,25 @@ export default function SubmissionWizard({ onSubmit }) {
                                             type="button"
                                             key={exp}
                                             className={`${styles.pill} ${formData.experience === exp ? styles.activePill : ''}`}
-                                            onClick={() => updateField('experience', exp)}
+                                            onClick={() => setValue('experience', exp, { shouldValidate: true })}
                                         >
                                             {exp}
                                         </button>
                                     ))}
                                 </div>
+                                {errors.experience && <p className={styles.errorMessage}>{errors.experience.message}</p>}
                             </div>
 
                             <div className={styles.inputGroup}>
                                 <label>Highest Qualification</label>
                                 <select
-                                    value={formData.qualification}
-                                    onChange={(e) => updateField('qualification', e.target.value)}
+                                    {...register('qualification')}
                                     className={styles.selectInput}
                                 >
                                     <option value="">Select Qualification...</option>
                                     {QUALIFICATIONS.map(q => <option key={q} value={q}>{q}</option>)}
                                 </select>
+                                {errors.qualification && <p className={styles.errorMessage}>{errors.qualification.message}</p>}
                             </div>
                         </motion.div>
                     )}
@@ -206,11 +213,11 @@ export default function SubmissionWizard({ onSubmit }) {
                                     <input
                                         type="number"
                                         placeholder="50,000"
-                                        value={formData.baseSalary}
-                                        onChange={(e) => updateField('baseSalary', e.target.value)}
+                                        {...register('baseSalary')}
                                         className={styles.moneyInput}
                                     />
                                 </div>
+                                {errors.baseSalary && <p className={styles.errorMessage}>{errors.baseSalary.message}</p>}
                             </div>
 
                             <div className={styles.moneyInputGroup}>
@@ -220,11 +227,11 @@ export default function SubmissionWizard({ onSubmit }) {
                                     <input
                                         type="number"
                                         placeholder="0"
-                                        value={formData.bonus}
-                                        onChange={(e) => updateField('bonus', e.target.value)}
+                                        {...register('bonus')}
                                         className={styles.moneyInput}
                                     />
                                 </div>
+                                {errors.bonus && <p className={styles.errorMessage}>{errors.bonus.message}</p>}
                             </div>
                         </motion.div>
                     )}
@@ -241,7 +248,6 @@ export default function SubmissionWizard({ onSubmit }) {
                         <button
                             type="button"
                             onClick={nextStep}
-                            disabled={!canProceed()}
                             className={styles.nextBtn}
                         >
                             Next Step <ChevronRight size={18} />
@@ -249,7 +255,7 @@ export default function SubmissionWizard({ onSubmit }) {
                     ) : (
                         <button
                             type="submit"
-                            disabled={!canProceed()}
+                            disabled={!isValid}
                             className={styles.submitBtn}
                         >
                             Reveal My Benchmark <Lock size={16} />

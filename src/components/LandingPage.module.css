@@ -5,14 +5,14 @@
 
 /* Hero Section */
 .hero {
-    background-color: #0f172a;
-    color: white;
+    background-color: var(--color-slate-900);
+    color: var(--color-white);
     padding: 0 1rem 2rem 1rem;
     text-align: center;
     position: relative;
     overflow: hidden;
     /* Premium Radial Glow */
-    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 60%);
+    background: radial-gradient(circle at 50% 0%, var(--color-slate-800) 0%, var(--color-slate-900) 60%);
 }
 
 .hero::before {
@@ -62,7 +62,7 @@
 .greenDot {
     width: 8px;
     height: 8px;
-    background-color: #10b981;
+    background-color: var(--color-emerald-600);
     border-radius: 50%;
     box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
 }
@@ -140,7 +140,7 @@
 /* How it Works */
 .howItWorks {
     padding: 6rem 1rem;
-    background-color: white;
+    background-color: var(--color-white);
 }
 
 .container {
@@ -229,8 +229,8 @@
 }
 
 .purpleIcon {
-    background-color: #faf5ff;
-    color: #9333ea;
+    background-color: var(--color-purple-50);
+    color: var(--color-purple-600);
 }
 
 .iconSvg {

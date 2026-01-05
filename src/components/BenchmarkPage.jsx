@@ -1,17 +1,14 @@
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import SubmissionWizard from './SubmissionWizard';
 import ResultsDashboard from './ResultsDashboard';
 
 function BenchmarkPage() {
     const [results, setResults] = useState(null);
     const [formData, setFormData] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
 
-    const handleFormSubmit = async (data) => {
-        setLoading(true);
-        setError(null);
-        try {
+    const submissionMutation = useMutation({
+        mutationFn: async (data) => {
             const response = await fetch('/api/submit', {
                 method: 'POST',
                 headers: {
@@ -24,21 +21,22 @@ function BenchmarkPage() {
                 throw new Error('Failed to fetch benchmarks');
             }
 
-            const resultData = await response.json();
+            return response.json();
+        },
+        onSuccess: (resultData, variables) => {
             setResults(resultData);
-            setFormData(data);
-        } catch (err) {
-            console.error(err);
-            setError('Something went wrong. Please try again.');
-        } finally {
-            setLoading(false);
+            setFormData(variables);
         }
+    });
+
+    const handleFormSubmit = (data) => {
+        submissionMutation.mutate(data);
     };
 
     const handleReset = () => {
         setResults(null);
         setFormData(null);
-        setError(null);
+        submissionMutation.reset();
     };
 
     if (results) {
@@ -51,7 +49,7 @@ function BenchmarkPage() {
                         padding: '0.5rem 1rem',
                         background: 'none',
                         border: 'none',
-                        color: '#64748b',
+                        color: 'var(--color-slate-500)',
                         cursor: 'pointer',
                         textDecoration: 'underline'
                     }}
@@ -69,28 +67,28 @@ function BenchmarkPage() {
                 <h1 style={{
                     textAlign: 'center',
                     marginBottom: '2rem',
-                    color: '#0f172a',
+                    color: 'var(--color-slate-900)',
                     fontSize: '2.5rem',
                     fontWeight: '800'
                 }}>
                     Calculate Your Market Value
                 </h1>
-                {error && (
+                {submissionMutation.isError && (
                     <div style={{
                         padding: '1rem',
-                        backgroundColor: '#fee2e2',
-                        color: '#991b1b',
+                        backgroundColor: 'var(--color-red-100)',
+                        color: 'var(--color-red-800)',
                         borderRadius: '0.5rem',
                         marginBottom: '1rem',
                         textAlign: 'center'
                     }}>
-                        {error}
+                        {submissionMutation.error.message}
                     </div>
                 )}
-                {loading ? (
+                {submissionMutation.isPending ? (
                     <div style={{ textAlign: 'center', padding: '4rem' }}>
                         <div className="loading-spinner"></div>
-                        <p style={{ marginTop: '1rem', color: '#64748b' }}>Analyzing market data...</p>
+                        <p style={{ marginTop: '1rem', color: 'var(--color-slate-500)' }}>Analyzing market data...</p>
                     </div>
                 ) : (
                     <SubmissionWizard onSubmit={handleFormSubmit} />

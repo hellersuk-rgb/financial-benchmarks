@@ -16,7 +16,20 @@
   --color-slate-700: #334155;
   --color-slate-800: #1e293b;
   --color-slate-900: #0f172a;
+  /* Palette Additions */
+  --color-blue-50: #eff6ff;
   --color-blue-600: #2563eb;
+
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-600: #10b981;
+
+  --color-purple-50: #faf5ff;
+  --color-purple-600: #9333ea;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-600: #dc2626;
+  --color-red-800: #991b1b;
 
   /* Semantic Tokens */
   --color-primary: var(--color-slate-900);
