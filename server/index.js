@@ -240,7 +240,11 @@ app.post('/api/submit', async (req, res) => {
         performBackup(db);
         res.json(benchmarks);
     } catch (error) {
-        console.error('Error submitting:', error);
+        console.error('=== ERROR SUBMITTING ===');
+        console.error('Error message:', error.message);
+        console.error('Error stack:', error.stack);
+        console.error('Request body:', req.body);
+        console.error('========================');
         res.status(500).json({ error: 'Failed to submit data' });
     }
 });

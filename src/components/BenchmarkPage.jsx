@@ -18,7 +18,13 @@ function BenchmarkPage() {
             });
 
             if (!response.ok) {
-                throw new Error('Failed to fetch benchmarks');
+                const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+                console.error('Fetch failed:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    error: errorData
+                });
+                throw new Error(errorData.error || 'Failed to fetch benchmarks');
             }
 
             return response.json();
