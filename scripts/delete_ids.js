@@ -2,7 +2,7 @@ import { initializeDb } from '../server/db.js';
 
 async function deleteSpecificIds() {
     const db = await initializeDb();
-    const ids = [318];
+    const ids = [551, 553];
 
     // 1. View them first (Log what we are deleting)
     console.log("--- Reviewing Records to Delete ---");
@@ -18,7 +18,7 @@ async function deleteSpecificIds() {
     }
 
     result.rows.forEach(r => {
-        console.log(`[DELETE TARGET] Rate: £${r.baseSalary}, Role: ${r.discipline}, ID: ${r.id}`);
+        console.log(`[DELETE TARGET] ID: ${r.id} | ${r.jobTitle} | ${r.discipline} | ${r.region} | £${r.baseSalary}`);
     });
 
     // 2. Delete them

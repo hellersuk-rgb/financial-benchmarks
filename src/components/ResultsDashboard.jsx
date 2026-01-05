@@ -3,11 +3,25 @@ import QualificationPath from './QualificationPath';
 import SummaryTile from './SummaryTile';
 import ChartsSection from './ChartsSection';
 import CountUp from './CountUp';
+import { QUALIFICATIONS } from '../constants/marketData';
 import styles from './ResultsDashboard.module.css';
 
 export default function ResultsDashboard({ data, formData }) {
     const benchmarks = data;
     const totalPackage = benchmarks.userTotal;
+
+    // Transform qualification trend into the format expected by QualificationPath
+    const transformedQualData = QUALIFICATIONS.map((label, index) => {
+        const value = benchmarks.qualificationTrend?.[index];
+        return {
+            label,
+            value: value || null,
+            isCurrent: formData?.qualification === label,
+            locked: value === null || value === undefined,
+            count: value ? 3 : 0, // Placeholder counts
+            threshold: 3
+        };
+    });
 
     const containerVariants = {
         hidden: { opacity: 0, y: 20 },
@@ -63,7 +77,7 @@ export default function ResultsDashboard({ data, formData }) {
             <motion.div className={styles.section} variants={itemVariants}>
                 <h2 className={styles.sectionTitle}>Career Progression</h2>
                 <div className={styles.modifiersGrid}>
-                    <QualificationPath data={benchmarks.qualificationTrend} />
+                    <QualificationPath data={transformedQualData} />
                 </div>
             </motion.div>
 
