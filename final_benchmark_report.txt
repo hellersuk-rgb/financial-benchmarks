@@ -1,0 +1,134 @@
+--- FINAL COMPREHENSIVE BENCHMARK REVIEW (SEGMENTED LOGIC) ---
+
+
+[DISCIPLINE: Domestic Property]
+  Global Count: 68
+  Global Avg: £45810
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £26180     | £35965         | £34691   (10) | 3.7%
+  3–5 yrs      | £30800     | £46077         | £46192   (29) | -0.2%
+  6–9 yrs      | £35420     | £47729         | £45607   (14) | 4.7%
+  10–14 yrs    | £41580     | £55040         | £52125   (4) | 5.6%
+  15+ yrs      | £49280     | £59000         | £52873   (11) | 11.6%
+
+[DISCIPLINE: Commercial Property]
+  Global Count: 76
+  Global Avg: £50660
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £29580     | £38882         | £37091   (11) | 4.8%
+  3–5 yrs      | £34800     | £45704         | £43580   (20) | 4.9%
+  6–9 yrs      | £40020     | £53411         | £51333   (12) | 4.0%
+  10–14 yrs    | £46980     | £56392         | £51250   (6) | 10.0%
+  15+ yrs      | £55680     | £67019         | £61003   (27) | 9.9%
+
+[DISCIPLINE: Major Loss]
+  Global Count: 88
+  Global Avg: £78606
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £43520     | £53907         | £48375   (4) | 11.4%
+  3–5 yrs      | £51200     | £66121         | £60771   (17) | 8.8%
+  6–9 yrs      | £58880     | £72683         | £65091   (11) | 11.7%
+  10–14 yrs    | £69120     | £96162         | £91896   (18) | 4.6%
+  15+ yrs      | £81920     | £98899         | £87384   (38) | 13.2%
+
+[DISCIPLINE: HNW / Private Clients]
+  Global Count: 26
+  Global Avg: £61869
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £38250     | £44710         | £41333   (3) | 8.2%
+  3–5 yrs      | £45000     | £58521         | £57086   (7) | 2.5%
+  6–9 yrs      | £51750     | £71150         | £84500   (2) | -15.8%
+  10–14 yrs    | £60750     | £65832         | £58250   (4) | 13.0%
+  15+ yrs      | £72000     | £77507         | £68300   (10) | 13.5%
+
+[DISCIPLINE: Liability / Casualty]
+  Global Count: 44
+  Global Avg: £59269
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £36040     | £48467         | £35165   (2) | 37.8%
+  3–5 yrs      | £42400     | £44993         | £38875   (4) | 15.7%
+  6–9 yrs      | £48760     | £55914         | £50667   (6) | 10.4%
+  10–14 yrs    | £57240     | £66812         | £61154   (13) | 9.3%
+  15+ yrs      | £67840     | £75717         | £67526   (19) | 12.1%
+
+[DISCIPLINE: Energy]
+  Global Count: 15
+  Global Avg: £88233
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £60350     | £54700         | £46000   (4) | 18.9%
+  3–5 yrs      | £71000     | £88233         | £47500   (1) | 85.8%
+  6–9 yrs      | £81650     | £93674         | £90333   (6) | 3.7%
+  10–14 yrs    | £95850     | £119115        | £152500  (2) | -21.9%
+  15+ yrs      | £113600    | £141173        | £122500  (2) | 15.2%
+
+[DISCIPLINE: Engineering / Construction]
+  Global Count: 24
+  Global Avg: £70414
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £56100     | £53831         | £51250   (4) | 5.0%
+  3–5 yrs      | £66000     | £59274         | £54500   (5) | 8.8%
+  6–9 yrs      | £75900     | £73293         | £70000   (6) | 4.7%
+  10–14 yrs    | £89100     | £64568         | £51500   (3) | 25.4%
+  15+ yrs      | £105600    | £108226        | £106324  (6) | 1.8%
+
+[DISCIPLINE: Financial Lines]
+  Global Count: 2
+  Global Avg: £137500
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £56100     | £56100         | £0       (0) | N/A%
+  3–5 yrs      | £66000     | £66000         | £0       (0) | N/A%
+  6–9 yrs      | £75900     | £75900         | £0       (0) | N/A%
+  10–14 yrs    | £89100     | £89100         | £0       (0) | N/A%
+  15+ yrs      | £105600    | £105600        | £137500  (2) | -23.2%
+
+[DISCIPLINE: Subsidence]
+  Global Count: 6
+  Global Avg: £50417
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £36550     | £36690         | £36500   (1) | 0.5%
+  3–5 yrs      | £43000     | £43165         | £43000   (1) | 0.4%
+  6–9 yrs      | £49450     | £49640         | £58000   (1) | -14.4%
+  10–14 yrs    | £58050     | £58273         | £0       (0) | N/A%
+  15+ yrs      | £68800     | £62700         | £55000   (3) | 14.0%
+
+[DISCIPLINE: TPA / Desk]
+  Global Count: 4
+  Global Avg: £31183
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £25840     | £25840         | £27730   (1) | -6.8%
+  3–5 yrs      | £30400     | £30400         | £33500   (2) | -9.3%
+  6–9 yrs      | £34960     | £34960         | £30000   (1) | 16.5%
+  10–14 yrs    | £41040     | £41040         | £0       (0) | N/A%
+  15+ yrs      | £48640     | £48640         | £0       (0) | N/A%
+
+[DISCIPLINE: Forensic Accounting / Business Interruption]
+  Global Count: 3
+  Global Avg: £103333
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £56100     | £56100         | £0       (0) | N/A%
+  3–5 yrs      | £66000     | £66000         | £0       (0) | N/A%
+  6–9 yrs      | £75900     | £75900         | £70000   (1) | 8.4%
+  10–14 yrs    | £89100     | £89100         | £90000   (1) | -1.0%
+  15+ yrs      | £105600    | £105600        | £150000  (1) | -29.6%
+
+[DISCIPLINE: Building Surveying]
+  Global Count: 2
+  Global Avg: £56000
+  --------------------------------------------------
+  Exp Level    | Base Seed | Hybrid Result | Live Avg (N) | Diff
+  0–2 yrs      | £52700     | £52700         | £0       (0) | N/A%
+  3–5 yrs      | £62000     | £62000         | £0       (0) | N/A%
+  6–9 yrs      | £71300     | £71300         | £72000   (1) | -1.0%
+  10–14 yrs    | £83700     | £83700         | £40000   (1) | 109.3%
+  15+ yrs      | £99200     | £99200         | £0       (0) | N/A%
