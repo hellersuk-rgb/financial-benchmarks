@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Check, Lock, Briefcase, Shield, AlertCircle } from 'lucide-react';
+import { ChevronRight, Check, Lock, Briefcase, Shield, AlertCircle, FileText, Users, Calculator } from 'lucide-react';
 import styles from './SubmissionWizard.module.css';
 import { JOB_TITLES, DISCIPLINES, REGIONS, EXPERIENCE_LEVELS, QUALIFICATIONS } from '../constants/marketData';
 
@@ -18,7 +18,7 @@ const schema = z.object({
     discipline: z.string().min(1, "Select your discipline"),
     region: z.string().min(1, "Select your region"),
     experience: z.string().min(1, "Select your experience level"),
-    qualification: z.string().min(1, "Select your qualification"),
+    qualification: z.string().optional(),
     baseSalary: z.coerce.number().min(10000, "Base salary must be at least £10,000").max(500000, "Please verify your base salary"),
     bonus: z.coerce.number().min(0).default(0)
 });
@@ -109,29 +109,21 @@ export default function SubmissionWizard({ onSubmit }) {
                             exit={{ opacity: 0, x: -20 }}
                             className={styles.stepContent}
                         >
-                            <h2>What is your role?</h2>
-
-                            <div className={styles.cardGrid}>
-                                <SelectCard
-                                    label="Loss Adjuster"
-                                    icon={Briefcase}
-                                    fieldName="jobTitle"
-                                />
-                                <SelectCard
-                                    label="Claims Handler"
-                                    icon={Shield}
-                                    fieldName="jobTitle"
-                                />
-                            </div>
-                            {errors.jobTitle && <p className={styles.errorMessage}><AlertCircle size={14} /> {errors.jobTitle.message}</p>}
+                            <h2>Select your Role</h2>
+                            <p className={styles.subtext}>Choose the option that best describes your position.</p>
 
                             <div className={styles.inputGroup}>
-                                <label>Discipline</label>
+                                <label>Role / Discipline</label>
                                 <select
-                                    {...register('discipline')}
+                                    {...register('discipline', {
+                                        onChange: (e) => {
+                                            // Auto-set jobTitle to match discipline to satisfy schema/backend
+                                            setValue('jobTitle', e.target.value, { shouldValidate: true });
+                                        }
+                                    })}
                                     className={styles.selectInput}
                                 >
-                                    <option value="">Select Discipline...</option>
+                                    <option value="">Select Role...</option>
                                     {DISCIPLINES.map(d => <option key={d} value={d}>{d}</option>)}
                                 </select>
                                 {errors.discipline && <p className={styles.errorMessage}>{errors.discipline.message}</p>}
@@ -178,17 +170,7 @@ export default function SubmissionWizard({ onSubmit }) {
                                 {errors.experience && <p className={styles.errorMessage}>{errors.experience.message}</p>}
                             </div>
 
-                            <div className={styles.inputGroup}>
-                                <label>Highest Qualification</label>
-                                <select
-                                    {...register('qualification')}
-                                    className={styles.selectInput}
-                                >
-                                    <option value="">Select Qualification...</option>
-                                    {QUALIFICATIONS.map(q => <option key={q} value={q}>{q}</option>)}
-                                </select>
-                                {errors.qualification && <p className={styles.errorMessage}>{errors.qualification.message}</p>}
-                            </div>
+
                         </motion.div>
                     )}
 
@@ -263,6 +245,6 @@ export default function SubmissionWizard({ onSubmit }) {
                     )}
                 </div>
             </form>
-        </div>
+        </div >
     );
 }

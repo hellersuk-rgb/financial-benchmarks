@@ -6,7 +6,7 @@ export default function QualificationPath({ data }) {
 
     return (
         <div className={styles.container}>
-            <h3 className={styles.title}>CILA Qualification Impact</h3>
+            <h3 className={styles.title}>Qualification Impact</h3>
             <p className={styles.subtitle}>Estimated base salary at each stage for your profile</p>
 
             <div className={styles.list}>

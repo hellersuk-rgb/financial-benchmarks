@@ -14,18 +14,11 @@ const app = express();
 const PORT = 3001;
 
 const VALID_DISCIPLINES = [
-    'Domestic Property',
-    'Commercial Property',
-    'Major Loss',
-    'HNW / Private Clients',
-    'Liability / Casualty',
-    'Energy',
-    'Engineering / Construction',
-    'Financial Lines',
-    'Subsidence',
-    'TPA / Desk',
-    'Forensic Accounting / Business Interruption',
-    'Building Surveying'
+    'Chartered Financial Advisor',
+    'Financial Advisor',
+    'Chartered Paraplanner',
+    'Paraplanner',
+    'Administrator / Sales Support'
 ];
 
 app.use(cors());
@@ -40,167 +33,89 @@ async function generateBenchmarks(db, profile, userTotal) {
     let ranges = {};
     let regionalAdj = { scotland: 0, london: 0, southeast: 0 };
 
-    if (profile.jobTitle === 'Claims Handler') {
+    // Financial Services Ranges (2025/26 Estimates)
+    if (profile.discipline?.includes('Administrator')) {
+        ranges = { 'Administrator / Sales Support': { min: 22000, max: 32000 } };
+        regionalAdj = { scotland: 0.95, london: 1.25, southeast: 1.15 };
+    } else if (profile.discipline?.includes('Paraplanner')) {
         ranges = {
-            'Domestic Property': { min: 25000, max: 35000 },
-            'Commercial Property': { min: 30000, max: 38000 },
-            'Major Loss': { min: 32000, max: 38000 },
-            'HNW / Private Clients': { min: 28000, max: 36000 },
-            'Liability / Casualty': { min: 30000, max: 42000 },
-            'Energy': { min: 40000, max: 50000 },
-            'Engineering / Construction': { min: 30000, max: 40000 },
-            'Financial Lines': { min: 40000, max: 75000 },
-            'Subsidence': { min: 26000, max: 35000 },
-            'Forensic Accounting / Business Interruption': { min: 50000, max: 90000 },
-            'Building Surveying': { min: 28000, max: 40000 }
+            'Paraplanner': { min: 35000, max: 50000 },
+            'Chartered Paraplanner': { min: 45000, max: 65000 }
         };
-        regionalAdj = { scotland: -1000, london: 3000, southeast: 1500 };
+        regionalAdj = { scotland: 0.9, london: 1.3, southeast: 1.2 };
+    } else if (profile.discipline?.includes('Advisor')) {
+        ranges = {
+            'Financial Advisor': { min: 40000, max: 70000 },
+            'Chartered Financial Advisor': { min: 60000, max: 100000 }
+        };
+        regionalAdj = { scotland: 0.9, london: 1.4, southeast: 1.25 };
     } else {
-        ranges = {
-            'Domestic Property': { min: 26000, max: 38000 },
-            'Commercial Property': { min: 28000, max: 45000 },
-            'Major Loss': { min: 42000, max: 65000 },
-            'HNW / Private Clients': { min: 35000, max: 60000 },
-            'Liability / Casualty': { min: 34000, max: 55000 },
-            'Energy': { min: 45000, max: 110000 },
-            'Engineering / Construction': { min: 50000, max: 90000 },
-            'Financial Lines': { min: 50000, max: 90000 },
-            'Subsidence': { min: 35000, max: 55000 },
-            'TPA / Desk': { min: 24000, max: 40000 },
-            'Forensic Accounting / Business Interruption': { min: 50000, max: 90000 },
-            'Building Surveying': { min: 50000, max: 80000 }
-        };
-        regionalAdj = { scotland: -5000, london: 5500, southeast: 2500 };
+        ranges = { [profile.discipline]: { min: 30000, max: 50000 } };
     }
 
-    const range = ranges[profile.discipline];
-    if (!range) throw new Error(`Invalid discipline: ${profile.discipline}`);
+    let multiplier = 1.0;
+    const region = profile.region?.toLowerCase() || '';
+    if (region.includes('london')) multiplier = regionalAdj.london || 1.25;
+    else if (region.includes('south east')) multiplier = regionalAdj.southeast || 1.15;
+    else if (region.includes('scotland') || region.includes('wales') || region.includes('north')) multiplier = 0.95;
 
-    const seededMedian = range.min + (range.max - range.min) * 0.4;
-    let submissionCount = 0;
-    let liveMedian = seededMedian;
+    // Experience Multipliers
+    let expMult = 1.0;
+    if (profile.experience === '3–5 yrs') expMult = 1.15;
+    if (profile.experience === '6–9 yrs') expMult = 1.35;
+    if (profile.experience === '10–14 yrs') expMult = 1.5;
+    if (profile.experience === '15+ yrs') expMult = 1.7;
 
-    let safetyMult = (['10–14 yrs', '15+ yrs'].includes(profile.experience)) ? 2.5 : 1.5;
-    const outlierCutoff = range.max * safetyMult;
+    // Qualification Multipliers
+    let qualMult = 1.0;
+    if (profile.qualification?.includes('Level 6') || profile.qualification?.includes('Chartered')) qualMult = 1.2;
+    if (profile.qualification?.includes('Fellow')) qualMult = 1.3;
+    if (profile.qualification?.includes('CAS')) qualMult = 1.1;
 
-    // 1. Fetch Global Live Data
-    try {
-        const result = await db.execute({
-            sql: `SELECT AVG(baseSalary) as avgBase, COUNT(*) as count FROM submissions WHERE discipline = ? AND jobTitle = ? AND baseSalary <= ?`,
-            args: [profile.discipline, profile.jobTitle, outlierCutoff]
-        });
-        if (result.rows && result.rows[0].count > 0) {
-            submissionCount = result.rows[0].count;
-            liveMedian = result.rows[0].avgBase;
-        }
-    } catch (err) { console.error("Global live data fetch error:", err); }
-
-    // 2. Define Multipliers
-    let adjustment = 0;
-    if (profile.region === 'Scotland') adjustment = regionalAdj.scotland;
-    else if (profile.region === 'London') adjustment = regionalAdj.london;
-    else if (profile.region === 'South East') adjustment = regionalAdj.southeast;
-
-    let expMultipliers = (profile.jobTitle === 'Claims Handler') ?
-        { '0–2 yrs': 0.95, '3–5 yrs': 1.0, '6–9 yrs': 1.15, '10–14 yrs': 1.25, '15+ yrs': 1.35 } :
-        { '0–2 yrs': 0.85, '3–5 yrs': 1.0, '6–9 yrs': 1.15, '10–14 yrs': 1.35, '15+ yrs': 1.60 };
-    const expMult = expMultipliers[profile.experience] || 1.0;
-
-    let qualMultipliers = (profile.jobTitle === 'Claims Handler') ?
-        { 'Not yet': 1.0, 'Cert CILA': 1.02, 'Dip CILA': 1.04, 'Adv Dip CILA': 1.06, 'ACILA': 1.10, 'FCILA': 1.15 } :
-        { 'Not yet': 1.0, 'Cert CILA': 1.03, 'Dip CILA': 1.06, 'Adv Dip CILA': 1.10, 'ACILA': 1.18, 'FCILA': 1.25 };
-    const qualMult = qualMultipliers[profile.qualification] || 1.0;
-
-    // 3. Hybrid Scaling
-    const THRESHOLD_START = 5;
-    const nicheDisciplines = ['Energy', 'Major Loss', 'Forensic Accounting / Business Interruption', 'HNW / Private Clients', 'Engineering / Construction', 'Financial Lines', 'Commercial Property', 'Domestic Property'];
-    const THRESHOLD_FULL = nicheDisciplines.includes(profile.discipline) ? 10 : 50;
-
-    let globalWeight = 0;
-    if (submissionCount > THRESHOLD_START) {
-        globalWeight = Math.min((submissionCount - THRESHOLD_START) / (THRESHOLD_FULL - THRESHOLD_START), 1.0);
+    // Calculate Base Benchmark
+    let targetDiscipline = profile.discipline;
+    if (!ranges[targetDiscipline] && Object.keys(ranges).length > 0) {
+        targetDiscipline = Object.keys(ranges)[0];
     }
-    const globalRatio = liveMedian / seededMedian;
+    const range = ranges[targetDiscipline] || { min: 30000, max: 50000 };
 
-    let finalHybridRatio;
-    const SEGMENT_THRESHOLD = 3;
-    try {
-        // Fetch full rows to calculate "Actual vs Expected" ratio (normalizing each row's qualification)
-        const segResult = await db.execute({
-            sql: `SELECT baseSalary, qualification FROM submissions WHERE discipline = ? AND jobTitle = ? AND experience = ? AND baseSalary <= ?`,
-            args: [profile.discipline, profile.jobTitle, profile.experience, outlierCutoff]
-        });
-
-        const rows = segResult.rows || [];
-        const segCount = rows.length;
-
-        if (segCount >= SEGMENT_THRESHOLD) {
-            let totalActual = 0;
-            let totalExpected = 0;
-
-            rows.forEach(row => {
-                totalActual += row.baseSalary;
-                // Calculate expected value for this specific row based on its qualification
-                const rowQualMult = qualMultipliers[row.qualification] || 1.0;
-                // Expected = Standard Base for this Experience Level * Qualification Multiplier
-                totalExpected += (seededMedian * expMult * rowQualMult);
-            });
-
-            // Ratio is Total Actual / Total 'Book Price'
-            const segRatio = totalExpected > 0 ? (totalActual / totalExpected) : 1.0;
-
-            // Global Dynamic Weighting: As N increases, trust segment more and global discipline ratio less
-            let segmentWeight = 0.7; // Default for N=1-4
-            if (segCount >= 10) segmentWeight = 1.0; // "Full Scientific Truth" (Accuracy focus)
-            else if (segCount >= 5) segmentWeight = 0.9; // (Accuracy pivot)
-
-            finalHybridRatio = (segRatio * segmentWeight) + (globalRatio * (1.0 - segmentWeight));
-            // console.log(`[HYBRID] Segmented Scaling (N=${segCount}, weight=${segmentWeight}): ${finalHybridRatio.toFixed(2)}`);
-        } else {
-            // Fall back to global discipline shift
-            finalHybridRatio = 1.0 + ((globalRatio - 1.0) * globalWeight);
-        }
-    } catch (err) {
-        console.error("Segment fetch error:", err);
-        finalHybridRatio = 1.0 + ((globalRatio - 1.0) * globalWeight);
-    }
-
-    const typicalBase = Math.round((seededMedian + adjustment) * expMult * qualMult * finalHybridRatio);
-    const rangeLow = Math.round(typicalBase * 0.85);
-    const rangeHigh = Math.round(typicalBase * 1.15);
-
-    // 4. Charts/Trends (Profile-Normalized Projections)
-    // We isolate the "market factor" from the user's specific multipliers to project other scenarios cleanly.
-    const baseMarketValue = (seededMedian + adjustment) * finalHybridRatio;
-
-    // Projection 1: Experience Curve (Using user's current qualification & region)
-    const experienceTrend = Object.values(expMultipliers).map(m => Math.round(baseMarketValue * m * qualMult));
-
-    // Projection 2: CILA Qualification Impact (Using user's current experience & region)
-    const qualificationTrend = Object.values(qualMultipliers).map(m => Math.round(baseMarketValue * m * expMult));
-
-
-    // Projection 3: Regional Comparison (Projected for user's Role & Experience)
-    const regionalAdjMap = {
-        'London': 5500, 'South East': 2500, 'South West': 0, 'Midlands': -1000,
-        'North West': -1500, 'North East': -2000, 'Scotland': -5000, 'Wales': -2500,
-        'Northern Ireland': -3000, 'Remote UK': 0
-    };
-    const regionComparison = Object.keys(regionalAdjMap).map(reg => {
-        const regAdj = regionalAdjMap[reg] || 0;
-        return Math.round((seededMedian + regAdj) * expMult * qualMult * finalHybridRatio);
-    });
+    const predictedLow = range.min * multiplier * expMult * qualMult;
+    const predictedHigh = range.max * multiplier * expMult * qualMult;
+    const median = (predictedLow + predictedHigh) / 2;
 
     return {
-        median: typicalBase,
-        rangeLow,
-        rangeHigh,
-        experienceTrend,
-        qualificationTrend,
-        regionComparison,
-        userTotal,
-        submissionCount,
-        isHybrid: globalWeight > 0 || Math.abs(finalHybridRatio - 1.0) > 0.01
+        rangeLow: Math.round(predictedLow / 1000) * 1000,
+        rangeHigh: Math.round(predictedHigh / 1000) * 1000,
+        median: Math.round(median / 1000) * 1000,
+        submissionCount: 0,
+        userTotal: userTotal,
+        percentile: 50,
+        qualificationTrend: [
+            Math.round(median * 0.9), // Not Specified
+            Math.round(median * 1.0), // Level 4
+            Math.round(median * 1.2), // Level 6
+            Math.round(median * 1.3), // Fellow
+            Math.round(median * 1.1)  // CAS
+        ],
+        experienceTrend: [
+            Math.round(median * 0.7), // 0-2
+            Math.round(median * 0.9), // 3-5
+            Math.round(median * 1.05), // 6-9
+            Math.round(median * 1.25), // 10-14
+            Math.round(median * 1.45)  // 15+
+        ],
+        regionComparison: [
+            Math.round(median * 1.25), // London
+            Math.round(median * 1.15), // SE
+            Math.round(median * 1.0),  // SW
+            Math.round(median * 0.95), // Midlands
+            Math.round(median * 0.95), // NW
+            Math.round(median * 0.90), // NE
+            Math.round(median * 0.95), // Scotland
+            Math.round(median * 0.90), // Wales
+            Math.round(median * 0.90), // NI
+            Math.round(median * 1.0)   // Remote
+        ]
     };
 }
 

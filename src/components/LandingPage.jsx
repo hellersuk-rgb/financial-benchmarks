@@ -11,9 +11,9 @@ export default function LandingPage() {
             <section className={styles.hero}>
                 <div className={styles.heroContent}>
                     <img src={logo} alt="Exchange Street" className={styles.heroLogo} />
-                    <h1>Benchmark your salary in the UK loss adjusting market</h1>
+                    <h1>Benchmark your salary in Financial Services</h1>
                     <p>
-                        See how your package compares to others working in loss adjusting and claims – anonymously.
+                        See how your package compares to others working in Financial Planning and Wealth Management – anonymously.
                     </p>
                     <p className={styles.subtext}>
                         No accounts, no emails, just anonymous data from people actually working in the market.
@@ -55,7 +55,7 @@ export default function LandingPage() {
                                 <BarChart3 className={styles.iconSvg} />
                             </div>
                             <h3>You see where you sit</h3>
-                            <p>View typical ranges, and how ACILA/FCILA or seniority affects pay in your niche.</p>
+                            <p>View typical ranges, and how Chartered status or seniority affects pay in your niche.</p>
                         </div>
                     </div>
                 </div>
@@ -67,21 +67,21 @@ export default function LandingPage() {
                     <div className={styles.rolesContent}>
                         <div className={styles.rolesText}>
                             <small>FOR PROFESSIONALS</small>
-                            <h2>Built for the UK claims community</h2>
-                            <p>Whether you're adjusting major property losses, handling liability claims, or providing forensic accounting services – this tool is designed with your market in mind.</p>
+                            <h2>Built for Financial Planning Professionals</h2>
+                            <p>Whether you're a Chartered Advisor, Paraplanner, or support staff – this tool is designed with your market in mind.</p>
                             <ul className={styles.featureList}>
-                                <li>UK-specific data – regions, qualifications and employer types that match your market</li>
-                                <li>ACILA/FCILA tracking – understand how qualifications impact earnings</li>
+                                <li>UK-specific data – regions and roles that match your market</li>
+                                <li>Chartered tracking – understand how qualifications impact earnings</li>
                                 <li>Honest methodology – we explain exactly where the data comes from</li>
                             </ul>
                         </div>
                         <div className={styles.rolesGrid}>
-                            <div className={styles.roleCard}><Briefcase size={24} /><span>Loss Adjusters</span></div>
-                            <div className={styles.roleCard}><Shield size={24} /><span>Claims Handlers</span></div>
-                            <div className={styles.roleCard}><FileText size={24} /><span>Technical Claims</span></div>
-                            <div className={styles.roleCard}><HardHat size={24} /><span>Surveyors</span></div>
-                            <div className={styles.roleCard}><Calculator size={24} /><span>Forensic Accountants</span></div>
-                            <div className={styles.roleCard}><Search size={24} /><span>TPA Professionals</span></div>
+                            <div className={styles.roleCard}><Briefcase size={24} /><span>Financial Advisors</span></div>
+                            <div className={styles.roleCard}><Shield size={24} /><span>Chartered Advisors</span></div>
+                            <div className={styles.roleCard}><FileText size={24} /><span>Paraplanners</span></div>
+                            <div className={styles.roleCard}><Users size={24} /><span>Administrators</span></div>
+                            <div className={styles.roleCard}><Calculator size={24} /><span>Sales Support</span></div>
+                            <div className={styles.roleCard}><Search size={24} /><span>Compliance</span></div>
                         </div>
                     </div>
                 </div>

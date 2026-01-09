@@ -27,6 +27,7 @@ export async function initializeDb() {
       baseSalary INTEGER,
       bonus INTEGER,
       totalPackage INTEGER,
+      ipHash TEXT,
       createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);

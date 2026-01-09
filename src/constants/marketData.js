@@ -1,25 +1,18 @@
 export const JOB_TITLES = [
-    'Loss Adjuster',
-    'Claims Handler',
-    'Surveyor',
-    'Forensic Accountant',
-    'Technical Claims Specialist',
-    'TPA Professional'
+    'Financial Advisor',
+    'Paraplanner',
+    'Administrator',
+    'Director / Partner',
+    'Compliance',
+    'Operations'
 ];
 
 export const DISCIPLINES = [
-    'Domestic Property',
-    'Commercial Property',
-    'Major Loss',
-    'HNW / Private Clients',
-    'Liability / Casualty',
-    'Energy',
-    'Engineering / Construction',
-    'Financial Lines',
-    'Subsidence',
-    'TPA / Desk',
-    'Forensic Accounting / Business Interruption',
-    'Building Surveying',
+    'Chartered Financial Advisor',
+    'Financial Advisor',
+    'Chartered Paraplanner',
+    'Paraplanner',
+    'Administrator / Sales Support'
 ];
 
 export const REGIONS = [
@@ -44,10 +37,9 @@ export const EXPERIENCE_LEVELS = [
 ];
 
 export const QUALIFICATIONS = [
-    'None / Trainee',
-    'Cert CILA',
-    'Dip CILA',
-    'Adv Dip CILA',
-    'ACILA',
-    'FCILA'
+    'Not Specified',
+    'Level 4 (DipFA)',
+    'Level 6 (Chartered)',
+    'Fellow (FPFS)',
+    'CAS (Competent Adviser Status)'
 ];

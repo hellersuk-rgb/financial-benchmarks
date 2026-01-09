@@ -16,7 +16,7 @@ export default function Navbar() {
                     <div className={styles.logoWrapper}>
                         <img src={logo} alt="Exchange Street" className={styles.logoIcon} />
                     </div>
-                    <span className={styles.logoText}>Adjuster Benchmarks</span>
+                    <span className={styles.brandText}>Financial Services Benchmarks</span>
                 </Link>
 
                 {/* Mobile Menu Toggle */}
