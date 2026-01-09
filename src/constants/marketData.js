@@ -12,7 +12,7 @@ export const DISCIPLINES = [
     'Financial Advisor',
     'Chartered Paraplanner',
     'Paraplanner',
-    'Administrator / Sales Support'
+    'Administrator'
 ];
 
 export const REGIONS = [

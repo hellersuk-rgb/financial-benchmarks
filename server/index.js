@@ -18,7 +18,7 @@ const VALID_DISCIPLINES = [
     'Financial Advisor',
     'Chartered Paraplanner',
     'Paraplanner',
-    'Administrator / Sales Support'
+    'Administrator'
 ];
 
 app.use(cors());
@@ -35,7 +35,7 @@ async function generateBenchmarks(db, profile, userTotal) {
 
     // Financial Services Ranges (2025/26 Estimates)
     if (profile.discipline?.includes('Administrator')) {
-        ranges = { 'Administrator / Sales Support': { min: 22000, max: 32000 } };
+        ranges = { 'Administrator': { min: 22000, max: 32000 } };
         regionalAdj = { scotland: 0.95, london: 1.25, southeast: 1.15 };
     } else if (profile.discipline?.includes('Paraplanner')) {
         ranges = {
