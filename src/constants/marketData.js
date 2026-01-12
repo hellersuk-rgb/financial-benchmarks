@@ -1,5 +1,5 @@
 export const JOB_TITLES = [
-    'Financial Advisor',
+    'Financial Planner',
     'Paraplanner',
     'Administrator',
     'Director / Partner',
@@ -8,8 +8,8 @@ export const JOB_TITLES = [
 ];
 
 export const DISCIPLINES = [
-    'Chartered Financial Advisor',
-    'Financial Advisor',
+    'Chartered Financial Planner',
+    'Financial Planner',
     'Chartered Paraplanner',
     'Paraplanner',
     'Administrator'

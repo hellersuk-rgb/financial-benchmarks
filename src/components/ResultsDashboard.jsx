@@ -45,7 +45,8 @@ export default function ResultsDashboard({ data, formData }) {
             animate="visible"
         >
             <div className={styles.transparencyBanner}>
-                These figures are seeded from market ranges and will refine automatically as more professionals contribute anonymous data.
+                <strong>Early Access Mode:</strong> We are currently building our live dataset for 2026. <br />
+                Your contribution helps improve accuracy. Please check back next week to see how the benchmarks evolve!
             </div>
 
             <motion.div className={styles.section} variants={itemVariants}>
@@ -74,12 +75,7 @@ export default function ResultsDashboard({ data, formData }) {
                 </div>
             </motion.div>
 
-            <motion.div className={styles.section} variants={itemVariants}>
-                <h2 className={styles.sectionTitle}>Career Progression</h2>
-                <div className={styles.modifiersGrid}>
-                    <QualificationPath data={transformedQualData} />
-                </div>
-            </motion.div>
+            {/* Career Progression Section Removed */}
 
             <motion.div className={styles.section} variants={itemVariants}>
                 <h2 className={styles.sectionTitle}>Market Analysis</h2>

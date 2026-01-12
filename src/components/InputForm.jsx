@@ -9,7 +9,7 @@ const schema = z.object({
     discipline: z.string().min(1, "Discipline is required"),
     region: z.string().min(1, "Region is required"),
     experience: z.string().min(1, "Experience level is required"),
-    qualification: z.string().min(1, "Qualification is required"),
+    // qualification removed
     baseSalary: z.coerce.number().min(1, "Base salary is required"),
     bonus: z.coerce.number().min(0).default(0),
 });
@@ -87,16 +87,7 @@ export default function InputForm({ onSubmit }) {
                     {errors.experience && <p className={styles.error}>{errors.experience.message}</p>}
                 </div>
 
-                <div className={styles.formGroup}>
-                    <label htmlFor="qualification">CILA Qualification</label>
-                    <select id="qualification" {...register('qualification')}>
-                        <option value="">Select...</option>
-                        {QUALIFICATIONS.map((q) => (
-                            <option key={q} value={q}>{q}</option>
-                        ))}
-                    </select>
-                    {errors.qualification && <p className={styles.error}>{errors.qualification.message}</p>}
-                </div>
+                {/* Qualification Removed */}
 
                 <div className={styles.formGroup}>
                     <label htmlFor="baseSalary">Base Salary (£)</label>

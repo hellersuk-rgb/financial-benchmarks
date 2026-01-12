@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-01-09T16:00:37.851Z",
-  "count": 480,
+  "timestamp": "2026-01-12T15:11:45.949Z",
+  "count": 489,
   "data": [
     {
       "id": 18,
@@ -6240,6 +6240,123 @@
       "bonus": 0,
       "totalPackage": 30000,
       "createdAt": "2026-01-09 16:00:38",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 620,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Major Loss",
+      "region": "North West",
+      "experience": "6–9 yrs",
+      "qualification": "ACILA",
+      "baseSalary": 80000,
+      "bonus": 0,
+      "totalPackage": 80000,
+      "createdAt": "2026-01-10 21:39:16",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 621,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Major Loss",
+      "region": "Northern Ireland",
+      "experience": "15+ yrs",
+      "qualification": "Dip CILA",
+      "baseSalary": 50000,
+      "bonus": 15000,
+      "totalPackage": 65000,
+      "createdAt": "2026-01-11 18:20:28",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 622,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Domestic Property",
+      "region": "Northern Ireland",
+      "experience": "15+ yrs",
+      "qualification": "Dip CILA",
+      "baseSalary": 50000,
+      "bonus": 0,
+      "totalPackage": 50000,
+      "createdAt": "2026-01-11 18:21:15",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 623,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Domestic Property",
+      "region": "North East",
+      "experience": "15+ yrs",
+      "qualification": "Cert CILA",
+      "baseSalary": 51000,
+      "bonus": 2000,
+      "totalPackage": 53000,
+      "createdAt": "2026-01-11 19:49:39",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 624,
+      "jobTitle": "Loss Adjuster",
+      "discipline": "Liability / Casualty",
+      "region": "Scotland",
+      "experience": "3–5 yrs",
+      "qualification": "Cert CILA",
+      "baseSalary": 40000,
+      "bonus": 0,
+      "totalPackage": 40000,
+      "createdAt": "2026-01-11 21:30:52",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 625,
+      "jobTitle": "Chartered Paraplanner",
+      "discipline": "Chartered Paraplanner",
+      "region": "North West",
+      "experience": "6–9 yrs",
+      "qualification": "",
+      "baseSalary": 40000,
+      "bonus": 1000,
+      "totalPackage": 41000,
+      "createdAt": "2026-01-12 14:58:34",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 626,
+      "jobTitle": "Chartered Financial Planner",
+      "discipline": "Chartered Financial Planner",
+      "region": "Scotland",
+      "experience": "10–14 yrs",
+      "qualification": "",
+      "baseSalary": 60000,
+      "bonus": 10000,
+      "totalPackage": 70000,
+      "createdAt": "2026-01-12 15:00:48",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 627,
+      "jobTitle": "Chartered Financial Planner",
+      "discipline": "Chartered Financial Planner",
+      "region": "Northern Ireland",
+      "experience": "10–14 yrs",
+      "qualification": "Not Specified",
+      "baseSalary": 70000,
+      "bonus": 10000,
+      "totalPackage": 80000,
+      "createdAt": "2026-01-12 15:07:49",
+      "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
+    },
+    {
+      "id": 628,
+      "jobTitle": "Chartered Financial Planner",
+      "discipline": "Chartered Financial Planner",
+      "region": "Northern Ireland",
+      "experience": "10–14 yrs",
+      "qualification": "Not Specified",
+      "baseSalary": 60000,
+      "bonus": 10000,
+      "totalPackage": 70000,
+      "createdAt": "2026-01-12 15:11:46",
       "ipHash": "eff8e7ca506627fe15dda5e0e512fcaad70b6d520f37cc76597fdb4f2d83a1a3"
     }
   ]

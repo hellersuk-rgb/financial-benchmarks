@@ -14,8 +14,8 @@ const app = express();
 const PORT = 3001;
 
 const VALID_DISCIPLINES = [
-    'Chartered Financial Advisor',
-    'Financial Advisor',
+    'Chartered Financial Planner',
+    'Financial Planner',
     'Chartered Paraplanner',
     'Paraplanner',
     'Administrator'
@@ -33,22 +33,25 @@ async function generateBenchmarks(db, profile, userTotal) {
     let ranges = {};
     let regionalAdj = { scotland: 0, london: 0, southeast: 0 };
 
-    // Financial Services Ranges (2025/26 Estimates)
+    // Financial Services Ranges (2025/26 Estimates based on User Data)
     if (profile.discipline?.includes('Administrator')) {
-        ranges = { 'Administrator': { min: 22000, max: 32000 } };
-        regionalAdj = { scotland: 0.95, london: 1.25, southeast: 1.15 };
+        // Base: £24k - £35k | London: £30k - £45k
+        ranges = { 'Administrator': { min: 24000, max: 35000 } };
+        regionalAdj = { scotland: 0.95, london: 1.28, southeast: 1.15 };
     } else if (profile.discipline?.includes('Paraplanner')) {
+        // Base: £30k - £60k | London: £35k - £70k
         ranges = {
-            'Paraplanner': { min: 35000, max: 50000 },
-            'Chartered Paraplanner': { min: 45000, max: 65000 }
+            'Paraplanner': { min: 30000, max: 55000 },
+            'Chartered Paraplanner': { min: 45000, max: 70000 }
         };
-        regionalAdj = { scotland: 0.9, london: 1.3, southeast: 1.2 };
-    } else if (profile.discipline?.includes('Advisor')) {
+        regionalAdj = { scotland: 0.9, london: 1.20, southeast: 1.15 };
+    } else if (profile.discipline?.includes('Planner') || profile.discipline?.includes('Advisor')) {
+        // Base: £40k - £100k
         ranges = {
-            'Financial Advisor': { min: 40000, max: 70000 },
-            'Chartered Financial Advisor': { min: 60000, max: 100000 }
+            'Financial Planner': { min: 40000, max: 85000 },
+            'Chartered Financial Planner': { min: 50000, max: 120000 }
         };
-        regionalAdj = { scotland: 0.9, london: 1.4, southeast: 1.25 };
+        regionalAdj = { scotland: 0.9, london: 1.25, southeast: 1.20 };
     } else {
         ranges = { [profile.discipline]: { min: 30000, max: 50000 } };
     }
@@ -66,11 +69,11 @@ async function generateBenchmarks(db, profile, userTotal) {
     if (profile.experience === '10–14 yrs') expMult = 1.5;
     if (profile.experience === '15+ yrs') expMult = 1.7;
 
-    // Qualification Multipliers
+    // Qualification Multipliers - DISABLED
     let qualMult = 1.0;
-    if (profile.qualification?.includes('Level 6') || profile.qualification?.includes('Chartered')) qualMult = 1.2;
-    if (profile.qualification?.includes('Fellow')) qualMult = 1.3;
-    if (profile.qualification?.includes('CAS')) qualMult = 1.1;
+    // if (profile.qualification?.includes('Level 6') || profile.qualification?.includes('Chartered')) qualMult = 1.2;
+    // if (profile.qualification?.includes('Fellow')) qualMult = 1.3;
+    // if (profile.qualification?.includes('CAS')) qualMult = 1.1;
 
     // Calculate Base Benchmark
     let targetDiscipline = profile.discipline;
@@ -146,9 +149,11 @@ app.post('/api/submit', async (req, res) => {
         global.rateLimitMap.set(ip, Date.now());
 
         const totalPackage = calculateTotalPackage(data.baseSalary, data.bonus);
+        const qualification = data.qualification || 'Not Specified';
+
         await db.execute({
             sql: `INSERT INTO submissions (jobTitle, discipline, region, experience, qualification, baseSalary, bonus, totalPackage, ipHash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            args: [data.jobTitle, data.discipline, data.region, data.experience, data.qualification, data.baseSalary, data.bonus, totalPackage, ipHash]
+            args: [data.jobTitle, data.discipline, data.region, data.experience, qualification, data.baseSalary, data.bonus, totalPackage, ipHash]
         });
 
         const benchmarks = await generateBenchmarks(db, data, totalPackage);
