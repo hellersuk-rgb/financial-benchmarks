@@ -29,6 +29,35 @@ function calculateTotalPackage(base, bonusInput) {
 }
 
 // Hybrid Logic: Seeded + Live Data
+// Helper: Blending Logic
+const TRUST_THRESHOLD = 10;
+const MIN_THRESHOLD = 5;
+
+function getBlendedValue(staticVal, liveVal, count) {
+    if (count < MIN_THRESHOLD) return staticVal;
+    if (count >= TRUST_THRESHOLD) return liveVal;
+
+    const range = TRUST_THRESHOLD - MIN_THRESHOLD;
+    const progress = count - MIN_THRESHOLD;
+    const confidence = progress / range; // 0.0 to 1.0
+
+    return Math.round(staticVal * (1 - confidence) + liveVal * confidence);
+}
+
+// Helper: Calculate Percentile
+function getPercentile(data, q) {
+    if (data.length === 0) return 0;
+    const sorted = data.sort((a, b) => a - b);
+    const pos = (sorted.length - 1) * q;
+    const base = Math.floor(pos);
+    const rest = pos - base;
+    if (sorted[base + 1] !== undefined) {
+        return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
+    }
+    return sorted[base];
+}
+
+// Hybrid Logic: Seeded + Live Data
 async function generateBenchmarks(db, profile, userTotal) {
     let ranges = {};
     let regionalAdj = { scotland: 0, london: 0, southeast: 0 };
@@ -71,53 +100,89 @@ async function generateBenchmarks(db, profile, userTotal) {
 
     // Qualification Multipliers - DISABLED
     let qualMult = 1.0;
-    // if (profile.qualification?.includes('Level 6') || profile.qualification?.includes('Chartered')) qualMult = 1.2;
-    // if (profile.qualification?.includes('Fellow')) qualMult = 1.3;
-    // if (profile.qualification?.includes('CAS')) qualMult = 1.1;
 
-    // Calculate Base Benchmark
+    // Calculate Base Benchmark (Hardcoded)
     let targetDiscipline = profile.discipline;
     if (!ranges[targetDiscipline] && Object.keys(ranges).length > 0) {
         targetDiscipline = Object.keys(ranges)[0];
     }
     const range = ranges[targetDiscipline] || { min: 30000, max: 50000 };
 
-    const predictedLow = range.min * multiplier * expMult * qualMult;
-    const predictedHigh = range.max * multiplier * expMult * qualMult;
-    const median = (predictedLow + predictedHigh) / 2;
+    const staticLow = range.min * multiplier * expMult * qualMult;
+    const staticHigh = range.max * multiplier * expMult * qualMult;
+    const staticMedian = (staticLow + staticHigh) / 2;
+
+    // --- LIVE DATA FETCHING ---
+    let liveLow = staticLow;
+    let liveHigh = staticHigh;
+    let liveMedian = staticMedian;
+    let validCount = 0;
+
+    try {
+        // Fetch inputs for this discipline to build the live profile
+        // Note:Ideally we filter by region too, but for V1 we aggregate by Discipline to get volume faster.
+        const result = await db.execute({
+            sql: "SELECT baseSalary FROM submissions WHERE discipline = ?",
+            args: [profile.discipline]
+        });
+
+        // Filter Outliers (<15k or >500k)
+        const salaries = result.rows
+            .map(r => r.baseSalary)
+            .filter(s => s > 15000 && s < 500000);
+
+        validCount = salaries.length;
+
+        if (validCount >= MIN_THRESHOLD) {
+            liveMedian = getPercentile(salaries, 0.5);
+            // We use 20th and 80th percentile for the range to avoid extreme outliers at the edges
+            liveLow = getPercentile(salaries, 0.2);
+            liveHigh = getPercentile(salaries, 0.8);
+        }
+
+    } catch (err) {
+        console.error("Error fetching live benchmarks:", err);
+    }
+
+    // --- BLENDING ---
+    const finalMedian = getBlendedValue(staticMedian, liveMedian, validCount);
+    // Align the range around the new median, or blend the ranges directly? 
+    // Blending ranges directly allows the spread to narrow/widen based on real data.
+    const finalLow = getBlendedValue(staticLow, liveLow, validCount);
+    const finalHigh = getBlendedValue(staticHigh, liveHigh, validCount);
 
     return {
-        rangeLow: Math.round(predictedLow / 1000) * 1000,
-        rangeHigh: Math.round(predictedHigh / 1000) * 1000,
-        median: Math.round(median / 1000) * 1000,
-        submissionCount: 0,
+        rangeLow: Math.round(finalLow / 1000) * 1000,
+        rangeHigh: Math.round(finalHigh / 1000) * 1000,
+        median: Math.round(finalMedian / 1000) * 1000,
+        submissionCount: validCount,
         userTotal: userTotal,
         percentile: 50,
         qualificationTrend: [
-            Math.round(median * 0.9), // Not Specified
-            Math.round(median * 1.0), // Level 4
-            Math.round(median * 1.2), // Level 6
-            Math.round(median * 1.3), // Fellow
-            Math.round(median * 1.1)  // CAS
+            Math.round(finalMedian * 0.9), // Not Specified
+            Math.round(finalMedian * 1.0), // Level 4
+            Math.round(finalMedian * 1.2), // Level 6
+            Math.round(finalMedian * 1.3), // Fellow
+            Math.round(finalMedian * 1.1)  // CAS
         ],
         experienceTrend: [
-            Math.round(median * 0.7), // 0-2
-            Math.round(median * 0.9), // 3-5
-            Math.round(median * 1.05), // 6-9
-            Math.round(median * 1.25), // 10-14
-            Math.round(median * 1.45)  // 15+
+            Math.round(finalMedian * 0.7), // 0-2
+            Math.round(finalMedian * 0.9), // 3-5
+            Math.round(finalMedian * 1.05), // 6-9
+            Math.round(finalMedian * 1.25), // 10-14
+            Math.round(finalMedian * 1.45)  // 15+
         ],
         regionComparison: [
-            Math.round(median * 1.25), // London
-            Math.round(median * 1.15), // SE
-            Math.round(median * 1.0),  // SW
-            Math.round(median * 0.95), // Midlands
-            Math.round(median * 0.95), // NW
-            Math.round(median * 0.90), // NE
-            Math.round(median * 0.95), // Scotland
-            Math.round(median * 0.90), // Wales
-            Math.round(median * 0.90), // NI
-            Math.round(median * 1.0)   // Remote
+            Math.round(finalMedian * 1.25), // London
+            Math.round(finalMedian * 1.15), // SE
+            Math.round(finalMedian * 1.0),  // SW
+            Math.round(finalMedian * 0.95), // Midlands
+            Math.round(finalMedian * 0.95), // NW
+            Math.round(finalMedian * 0.90), // NE
+            Math.round(finalMedian * 0.95), // Scotland
+            Math.round(finalMedian * 0.90), // Wales
+            Math.round(finalMedian * 0.90), // NI
+            Math.round(finalMedian * 1.0)   // Remote
         ]
     };
 }
